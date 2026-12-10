@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>GSS TEAM STORE - File Xit VVIP</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css?v=6.4.0">
+    <link rel="stylesheet" href="style.css?v=20261210-2">
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <main class="container narrow">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+            <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border-subtle);color:var(--text-primary);text-decoration:none;font-size:0.84rem;font-weight:700;">
+                <i class="fa-solid fa-arrow-left" style="color:var(--accent);"></i> Kembali ke Store
+            </a>
+            <span style="padding:6px 12px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid var(--border-accent);color:var(--accent);font-size:0.75rem;font-weight:800;">
+                Step 1 / 3 &bull; Pilih Produk
+            </span>
+        </div>
+        <header>
+            <h1>GSS TEAM <span>STORE</span></h1>
+            <p>Pilih paket layanan digital untuk optimasi game Anda</p>
+        </header>
+
+        <!-- Feature Overview -->
+        <div class="card">
+            <h2>FILE XIT VVIP</h2>
+            <p>File premium khusus untuk dana pelajar ini sangat cocok buat kalian yang gak mau terlalu berutal seperti murnian tapi aim gacor!</p>
+            <ul style="padding-left: 20px; margin-top: 8px; color: var(--text-secondary); font-size: 0.88rem;">
+                <li>Support Android 8 - 16+%</li>
+                <li>Di Jamin 1000%  Aman</li>
+                <li>Support Akun Utama</li>
+                <li>Support All Device</li>
+                <li>Anti Banned 100%</li>
+            </ul>
+        </div>
+
+        <!-- Opsi Pembelian Paket (Disusun Vertikal / Ke Bawah) -->
+        <h2 class="section-title">Pilih Paket Pembelian</h2>
+        <div class="list-products" id="productList">
+            <div class="product-card" data-name="Xit V1" data-price="12">
+                <div class="product-info">
+                    <h4>Xit V1 Hs 60%</h4>
+                </div>
+                <div class="product-right">
+                    <div class="price">Rp 12.000</div>
+                    <div class="radio-circle"></div>
+                </div>
+            </div>
+
+            <div class="product-card" data-name="Xit V2" data-price="17">
+                <div class="product-info">
+                    <h4>Xit V2 Hs 72%</h4>
+                </div>
+                <div class="product-right">
+                    <div class="price">Rp 17.000</div>
+                    <div class="radio-circle"></div>
+                </div>
+            </div>
+
+            <div class="product-card" data-name="Xit V3" data-price="22">
+                <div class="product-info">
+                    <h4>Xit V3 Hs 79%</h4>
+                </div>
+                <div class="product-right">
+                    <div class="price">Rp 22.000</div>
+                    <div class="radio-circle"></div>
+                </div>
+            </div>
+
+            <div class="product-card" data-name="Xit V4" data-price="33">
+                <div class="product-info">
+                    <h4>Xit V4 Hs 85%</h4>
+                </div>
+                <div class="product-right">
+                    <div class="price">Rp 33.000</div>
+                    <div class="radio-circle"></div>
+                </div>
+            </div>
+
+            <div class="product-card" data-name="Xit V5" data-price="45">
+                <div class="product-info">
+                    <h4>Xit V5 Hs 95%</h4>
+                </div>
+                <div class="product-right">
+                    <div class="price">Rp 45.000</div>
+                    <div class="radio-circle"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ringkasan & Tombol Checkout Tripay -->
+        <h2 class="section-title">Ringkasan Pembelian</h2>
+        <div class="summary-card">
+            <div class="summary-row">
+                <span>Produk Dipilih</span>
+                <span id="selectedProductDisplay" style="color: var(--text-primary); font-weight: 600;">-</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total Bayar</span>
+                <span id="totalPriceDisplay" class="total-price">Rp 0</span>
+            </div>
+            <button class="btn-buy" id="buyBtn" disabled>Beli Sekarang (QRIS Otomatis)</button>
+        </div>
+    </main>
+
+    <script>
+        let selectedProduct = null;
+        let selectedPrice = 0;
+
+        const productCards = document.querySelectorAll('.product-card');
+        const selectedProductDisplay = document.getElementById('selectedProductDisplay');
+        const totalPriceDisplay = document.getElementById('totalPriceDisplay');
+        const buyBtn = document.getElementById('buyBtn');
+
+        productCards.forEach(card => {
+            card.addEventListener('click', () => {
+                productCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+
+                selectedProduct = card.getAttribute('data-name');
+                selectedPrice = parseInt(card.getAttribute('data-price')) * 1000;
+
+                updateSummary();
+            });
+        });
+
+        function updateSummary() {
+            if (!selectedProduct) return;
+            selectedProductDisplay.textContent = selectedProduct;
+            totalPriceDisplay.textContent = 'Rp ' + selectedPrice.toLocaleString('id-ID');
+            buyBtn.disabled = false;
+            buyBtn.textContent = '🚀 Lanjut Bayar QRIS →';
+        }
+
+        // Lanjut ke Halaman Pembayaran QRIS Statis (Step 2)
+        buyBtn.addEventListener('click', () => {
+            if (!selectedProduct || selectedPrice <= 0) return;
+
+            buyBtn.disabled = true;
+            buyBtn.textContent = 'Membuka Halaman Bayar...';
+
+            const refCode = "GSS-" + Date.now().toString(36).toUpperCase() + Math.floor(100 + Math.random() * 900);
+            const params = new URLSearchParams({
+                ref: refCode,
+                produk: selectedProduct,
+                harga: String(selectedPrice),
+                kategori: "File Xit VVIP"
+            });
+            window.location.href = 'bayar.html?' + params.toString();
+        });
+
+        </script>
+    <script src="config.js?v=20261210-2"></script>
+    <script src="security.js?v=20261210-2"></script>
+</body>
+</html>

@@ -1,0 +1,380 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>GSS TEAM VVIP - Blue Edition</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css?v=6.4.0">
+
+    <link rel="stylesheet" href="style.css?v=20261210-2">
+</head>
+
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <main class="container narrow">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+            <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border-subtle);color:var(--text-primary);text-decoration:none;font-size:0.84rem;font-weight:700;">
+                <i class="fa-solid fa-arrow-left" style="color:var(--accent);"></i> Kembali ke Store
+            </a>
+            <span style="padding:6px 12px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid var(--border-accent);color:var(--accent);font-size:0.75rem;font-weight:800;">
+                Step 1 / 3 &bull; Pilih Produk
+            </span>
+        </div>
+        <header>
+            <h1>
+                <span class="judul-putih">GSS TEAM</span>
+                <span class="judul-biru">VVIP</span>
+            </h1>
+            <p>Pilih file andalan GSS TEAM untuk dominasi permainan</p>
+        </header>
+
+        <!-- Info Card -->
+        <div class="card">
+            <h3><i class="fa-solid fa-gear"></i> FILE VIP FULL SAFE</h3>
+            <ul>
+                <li>ANTI BANNED &amp; BLACKLIST</li>
+                <li>AMAN UNTUK AKUN UTAMA</li>
+                <li>SUPPORT LAGA &amp; ISIAN</li>
+                <li>SUPPORT FF BIASA &amp; MAX</li>
+                <li>NO ROOT &amp; PERMANENT</li>
+            </ul>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="vid.html" class="btn btn-outline" style="flex: 1; min-width: 180px;"><i class="fa-solid fa-play"></i> Preview Video</a>
+                <button onclick="bukaDetailModal('GSSTEAM VIP')" class="btn btn-outline" style="flex: 1; min-width: 180px; border-style: dashed;">
+                    <i class="fa-solid fa-eye"></i> Testi Riwayat Match
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Kategori -->
+        <h2 class="section-title">Pilih Paket Pembelian</h2>
+        <div class="category-filter">
+            <button class="filter-btn active" data-filter="all">Semua File</button>
+            <button class="filter-btn" data-filter="aimlock">🎯 Aimlock</button>
+            <button class="filter-btn" data-filter="bodylock">🔒 Body HS</button>
+            <button class="filter-btn" data-filter="draghs">🖱️ Drag HS</button>
+            <button class="filter-btn" data-filter="visual">✨ Hologram</button>
+        </div>
+
+        <!-- List Product Card (Vertikal / Ke Bawah) -->
+        <div id="productList">
+            <!-- Group: Aimlock -->
+            <div class="product-group" data-category="aimlock">
+                <div class="category-heading">AIMLOCK MENU (BEST SELLER)</div>
+                <div class="list-products">
+                    <div class="product-card" data-name="AIMLOCK 70%" data-price="50">
+                        <div class="product-info">
+                            <h4>🎯 AIMLOCK 70%</h4>
+                            <p>Lock Head Smooth 70% Main ID Safe</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 50.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                    <div class="product-card" data-name="AIMLOCK 85%" data-price="80">
+                        <div class="product-info">
+                            <h4>🎯 AIMLOCK 85%</h4>
+                            <p>Lock Head Medium 85% Auto HS</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 80.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                    <div class="product-card" data-name="AIMLOCK 100%" data-price="100">
+                        <div class="product-info">
+                            <h4>🎯 AIMLOCK 100%</h4>
+                            <p>Lock Head Maksimal 100% Full Safe</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 100.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Group: Body Lock -->
+            <div class="product-group" data-category="bodylock">
+                <div class="category-heading">BODY LOCK MENU (BEST+ SELLER)</div>
+                <div class="list-products">
+                    <div class="product-card" data-name="BODY LOCK" data-price="100">
+                        <div class="product-info">
+                            <h4>🔒 BODY LOCK</h4>
+                            <p>Auto Lock Badan Stabil Bebas Rules</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 100.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                    <div class="product-card" data-name="BODY LOCK HS" data-price="150">
+                        <div class="product-info">
+                            <h4>🔥 BODY LOCK HS</h4>
+                            <p>Lock Badan + Kombinasi Headshot</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 150.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Group: Drag HS -->
+            <div class="product-group" data-category="draghs">
+                <div class="category-heading">FILE DRAG HS (RECOMMENDED)</div>
+                <div class="list-products">
+                    <div class="product-card" data-name="DRAG HS 65%" data-price="20">
+                        <div class="product-info">
+                            <h4>🖱️ DRAG HS 65%</h4>
+                            <p>Drag Sensitivitas Headshot 65%</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 20.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                    <div class="product-card" data-name="DRAG HS 80%" data-price="30">
+                        <div class="product-info">
+                            <h4>🖱️ DRAG HS 80%</h4>
+                            <p>Drag Sensitivitas Headshot 80%</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 30.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                    <div class="product-card" data-name="DRAG HS 95%" data-price="50">
+                        <div class="product-info">
+                            <h4>🖱️ DRAG HS 95%</h4>
+                            <p>Drag Sensitivitas Headshot 95%</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 50.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Group: Visual -->
+            <div class="product-group" data-category="visual">
+                <div class="category-heading">FILE VISUAL</div>
+                <div class="list-products">
+                    <div class="product-card" data-name="HOLOGRAM SG" data-price="50">
+                        <div class="product-info">
+                            <h4>✨ HOLOGRAM SG</h4>
+                            <p>Visual Hologram Khusus Senjata SG</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 50.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                    <div class="product-card" data-name="HOLOGRAM BADAN" data-price="50">
+                        <div class="product-info">
+                            <h4>✨ HOLOGRAM BADAN</h4>
+                            <p>Visual Hologram Seluruh Badan Musuh</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 50.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Card -->
+        <h2 class="section-title">Ringkasan Pembelian</h2>
+        <div class="summary-card">
+            <div class="summary-row">
+                <span>Produk Dipilih</span>
+                <span id="selectedProductDisplay" style="color: var(--text-primary); font-weight: 600;">-</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total Bayar</span>
+                <span id="totalPriceDisplay" class="total-price">Rp 0</span>
+            </div>
+            <button class="btn-buy" id="confirmBtn" disabled>🚀 Order QRIS Otomatis</button>
+        </div>
+    </main>
+
+    <!-- MODAL DETAIL AKUN / PRODUK -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="tutupDetailModal()">&times;</span>
+            <div class="gallery-grid">
+                <div>
+                    <div class="main-photo-box">
+                        <img id="detailMainImg" src="" alt="Preview Utama">
+                    </div>
+                    <div id="detailThumbList" class="thumbnail-scroll"></div>
+                </div>
+                <div class="detail-info">
+                    <span id="detailCode" style="color: var(--accent); font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; display:inline-block;">CODE: -</span>
+                    <h3 id="detailTitle" style="font-size: 1.1rem; margin-bottom: 6px;">Judul Produk</h3>
+                    <div id="detailPrice" style="color: var(--accent); font-weight: 700; margin-bottom: 12px;">Rp 0</div>
+                    <label style="margin-bottom: 6px; font-weight: 600; font-size: 0.85rem; display:block;">Spesifikasi / Keunggulan:</label>
+                    <ul id="detailSpecsList" style="padding-left: 16px; font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6;"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer data-gss-footer></footer>
+
+    <script>
+        const databaseAkun = {
+            "GSSTEAM VIP": {
+                title: "FILE VIP 100% VVIP FULL SAFE",
+                price: "SUPPORT NO ROOT & ROOT | NO VIRTUAL",
+                specs: [
+                    "Fitur Lock Head Auto Smooth 100%",
+                    "Anti Banned & Anti Blacklist 100%",
+                    "Bisa untuk Akun Utama (Main ID)",
+                    "Support Mode Tournament & Rank",
+                    "Cara Pasang Mudah, Aman, & Cepat",
+                ],
+                images: [
+                    "poto%20akun/POTOFILE/WhatsApp Image 2026-07-31 at 8.40.52 PM.jpeg",
+                    "poto%20akun/POTOFILE/WhatsApp Image 2026-08-04 at 1.54.55 PM.jpeg",
+                ]
+            }
+        };
+
+        let selectedProduct = null;
+        let selectedPrice = 0;
+
+        const productCards = document.querySelectorAll('.product-card');
+        const selectedProductDisplay = document.getElementById('selectedProductDisplay');
+        const totalPriceDisplay = document.getElementById('totalPriceDisplay');
+        const confirmBtn = document.getElementById('confirmBtn');
+
+        productCards.forEach(card => {
+            card.addEventListener('click', () => {
+                productCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+
+                selectedProduct = card.getAttribute('data-name');
+                selectedPrice = parseInt(card.getAttribute('data-price')) * 1000;
+
+                updateSummary();
+            });
+        });
+
+        function updateSummary() {
+            if (!selectedProduct) return;
+            selectedProductDisplay.textContent = selectedProduct;
+            totalPriceDisplay.textContent = 'Rp ' + selectedPrice.toLocaleString('id-ID');
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = '🚀 Lanjut Bayar QRIS →';
+        }
+
+        // Category Filter
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const productGroups = document.querySelectorAll('.product-group');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.getAttribute('data-filter');
+
+                productGroups.forEach(group => {
+                    if (filter === 'all' || group.getAttribute('data-category') === filter) {
+                        group.style.display = 'block';
+                    } else {
+                        group.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Modal Functionality
+        function bukaDetailModal(kode) {
+            const data = databaseAkun[kode];
+            if (!data) return;
+
+            document.getElementById('detailCode').innerText = "CODE: " + kode;
+            document.getElementById('detailTitle').innerText = data.title;
+            document.getElementById('detailPrice').innerText = data.price;
+
+            const specsContainer = document.getElementById('detailSpecsList');
+            specsContainer.innerHTML = '';
+            if (data.specs) {
+                data.specs.forEach(s => {
+                    specsContainer.innerHTML += `<li>${s}</li>`;
+                });
+            }
+
+            const mainImg = document.getElementById('detailMainImg');
+            const thumbList = document.getElementById('detailThumbList');
+            thumbList.innerHTML = '';
+
+            if (data.images && data.images.length > 0) {
+                mainImg.src = decodeURIComponent(data.images[0]);
+            }
+
+            data.images.forEach((url, idx) => {
+                const cleanUrl = decodeURIComponent(url);
+                const thumb = document.createElement('img');
+                thumb.src = cleanUrl;
+                thumb.className = `thumb-item ${idx === 0 ? 'active' : ''}`;
+                thumb.onclick = function () {
+                    mainImg.src = cleanUrl;
+                    document.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
+                    thumb.classList.add('active');
+                };
+                thumbList.appendChild(thumb);
+            });
+
+            document.getElementById('detailModal').style.display = 'flex';
+        }
+
+        function tutupDetailModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        window.onclick = function (event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) tutupDetailModal();
+        };
+
+        // Lanjut ke Halaman Pembayaran QRIS Statis (Step 2)
+        confirmBtn.addEventListener("click", function () {
+            if (!selectedProduct || selectedPrice === 0) {
+                alert("Silakan pilih produk terlebih dahulu!");
+                return;
+            }
+
+            confirmBtn.innerText = "Membuka Halaman Bayar...";
+            confirmBtn.disabled = true;
+
+            const refCode = "GSS-" + Date.now().toString(36).toUpperCase() + Math.floor(100 + Math.random() * 900);
+            const params = new URLSearchParams({
+                ref: refCode,
+                produk: selectedProduct,
+                harga: String(selectedPrice),
+                kategori: "File VIP VVIP"
+            });
+            window.location.href = "bayar.html?" + params.toString();
+        });
+
+        </script>
+    <script src="config.js?v=20261210-2"></script>
+    <script src="security.js?v=20261210-2"></script>
+</body>
+</html>

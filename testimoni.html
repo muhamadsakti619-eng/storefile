@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Testimoni Pembeli - GSS TEAM STORE</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css?v=6.4.0">
+    <link rel="stylesheet" href="style.css?v=20261210-2">
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <main class="container wide">
+        <div class="top-nav">
+            <a href="index.html" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Store
+            </a>
+            <a href="#" data-wa-admin data-wa-msg="Halo Admin GSS TEAM, saya sudah lihat testimoni dan mau order." target="_blank" rel="noopener" class="btn-utility wa" style="padding:8px 14px;">
+                <i class="fa-brands fa-whatsapp"></i> Chat Admin WA
+            </a>
+        </div>
+
+        <header>
+            <div class="store-badge">
+                <i class="fa-solid fa-star"></i> Testimoni Resmi GSS TEAM
+            </div>
+            <h1>Testimoni <span>Pembeli</span></h1>
+            <p>Bukti pembayaran asli &amp; catatan pembeli yang sudah berbelanja di GSS TEAM STORE (nomor WA disensor demi privasi)</p>
+        </header>
+
+        <!-- Ringkasan Katalog Produk yang Dibeli -->
+        <section class="catalog-summary-box">
+            <div class="section-head">
+                <h2><i class="fa-solid fa-boxes-stacked"></i> Katalog Produk Terjual</h2>
+                <button type="button" class="btn-xs" id="clearFilterBtn" style="display:none;" onclick="setProductFilter('')">
+                    <i class="fa-solid fa-xmark"></i> Tampilkan Semua
+                </button>
+            </div>
+            <div class="catalog-pills" id="catalogSummary"></div>
+        </section>
+
+        <!-- Pencarian -->
+        <div class="toolbar">
+            <div class="search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" class="search-input" placeholder="Cari nama produk, kategori, atau catatan pembeli...">
+            </div>
+        </div>
+
+        <div id="testiContainer" class="testi-grid"></div>
+    </main>
+
+    <footer data-gss-footer></footer>
+
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <img id="lightboxImg" src="" alt="Bukti Testimoni">
+    </div>
+
+    <script src="config.js?v=20261210-2"></script>
+    <script src="security.js?v=20261210-2"></script>
+    <script>
+        let publicItems = [];
+        let activeProductFilter = '';
+
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[s]));
+        }
+
+        function isSafeMediaUrl(url) {
+            const s = String(url || '').trim();
+            return s.startsWith('api_bukti.php?') || s.startsWith('https://');
+        }
+
+        function maskWaClient(wa) {
+            const d = String(wa || '').replace(/[^0-9]/g, '');
+            if (d.length <= 6) return '****';
+            return d.slice(0, 4) + '*'.repeat(Math.max(4, d.length - 7)) + d.slice(-3);
+        }
+
+        async function loadPublicTestimoni() {
+            let serverItems = [];
+            let phpOk = false;
+
+            try {
+                const res = await fetch('api_bukti.php?action=public&t=' + Date.now());
+                const text = await res.text();
+                const json = JSON.parse(text);
+                if (res.ok && json && json.success && Array.isArray(json.items)) {
+                    phpOk = true;
+                    serverItems = json.items;
+                }
+            } catch (e) {}
+
+            let localItems = [];
+            try {
+                const raw = JSON.parse(localStorage.getItem('gss_bukti_list') || '[]');
+                if (Array.isArray(raw)) {
+                    localItems = raw.filter(i => Boolean(i.is_public)).map(i => ({
+                        id: i.id,
+                        ref: i.ref,
+                        produk: i.produk,
+                        kategori: i.kategori || 'Produk Digital GSS',
+                        total_bayar: i.total_bayar,
+                        wa_sensor: maskWaClient(i.wa),
+                        catatan: i.catatan || '',
+                        status: i.status || 'MENUNGGU CEK',
+                        waktu: i.waktu || '',
+                        file_url: i.file_url || '',
+                        local_only: i.local_only
+                    }));
+                }
+            } catch (e) {}
+
+            if (phpOk) {
+                const refs = new Set(serverItems.map(i => i.ref));
+                const extra = localItems.filter(i => i.local_only && !refs.has(i.ref));
+                publicItems = [...serverItems, ...extra];
+            } else {
+                publicItems = localItems;
+            }
+
+            renderCatalogSummary();
+            renderTestimoni();
+        }
+
+        function setProductFilter(prod) {
+            activeProductFilter = activeProductFilter === prod ? '' : prod;
+            document.getElementById('clearFilterBtn').style.display = activeProductFilter ? 'inline-flex' : 'none';
+            renderCatalogSummary();
+            renderTestimoni();
+        }
+
+        function renderCatalogSummary() {
+            const box = document.getElementById('catalogSummary');
+            if (publicItems.length === 0) {
+                box.innerHTML = '<div style="color:var(--text-secondary);font-size:0.84rem;">Belum ada testimoni yang dipublikasikan.</div>';
+                return;
+            }
+
+            const grouped = new Map();
+            publicItems.forEach(item => {
+                const key = item.produk || 'Produk Digital GSS';
+                const prev = grouped.get(key) || {
+                    produk: key,
+                    kategori: item.kategori || 'Produk Digital GSS',
+                    count: 0
+                };
+                prev.count += 1;
+                grouped.set(key, prev);
+            });
+
+            const sorted = Array.from(grouped.values()).sort((a, b) => b.count - a.count);
+            box.innerHTML = sorted.map(g => {
+                const isActive = activeProductFilter === g.produk;
+                return `
+                    <button type="button" class="cat-summary-item ${isActive ? 'active' : ''}" data-action="filter-prod" data-prod="${escapeHtml(g.produk)}">
+                        <div class="prod-cat">${escapeHtml(g.kategori)}</div>
+                        <div class="prod-name">${escapeHtml(g.produk)}</div>
+                        <div class="prod-stats">
+                            <span>${g.count}x terjual</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderTestimoni() {
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            const filtered = publicItems.filter(item => {
+                if (activeProductFilter && (item.produk || '') !== activeProductFilter) return false;
+                if (!q) return true;
+                return (item.produk || '').toLowerCase().includes(q)
+                    || (item.kategori || '').toLowerCase().includes(q)
+                    || (item.catatan || '').toLowerCase().includes(q);
+            });
+
+            const container = document.getElementById('testiContainer');
+            if (filtered.length === 0) {
+                container.style.display = 'block';
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-star-half-stroke"></i>
+                        <h3>Belum Ada Testimoni Publik</h3>
+                        <p>Testimoni pembayaran yang telah disetujui admin akan muncul di halaman ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.style.display = 'grid';
+            container.innerHTML = filtered.map(item => {
+                const isVerified = item.status === 'TERVERIFIKASI';
+                const noteText = (item.catatan || '').trim();
+                const safeImg = isSafeMediaUrl(item.file_url) ? item.file_url : '';
+                return `
+                    <article class="testi-card">
+                        <div class="testi-top">
+                            <span class="testi-wa">
+                                <i class="fa-brands fa-whatsapp"></i> ${escapeHtml(item.wa_sensor)}
+                            </span>
+                            <span class="status-badge ${isVerified ? 'verified' : 'pending'}">
+                                ${isVerified ? '✓ Terverifikasi' : '✓ Order Masuk'}
+                            </span>
+                        </div>
+
+                        <div class="testi-proof" data-action="lightbox" data-src="${escapeHtml(safeImg)}">
+                            <img src="${escapeHtml(safeImg)}" alt="Bukti Pembayaran ${escapeHtml(item.produk)}">
+                            <span class="zoom-hint"><i class="fa-solid fa-expand"></i> Perbesar</span>
+                        </div>
+
+                        <div class="testi-product">
+                            <div>
+                                <small>${escapeHtml(item.kategori)}</small>
+                                <strong>${escapeHtml(item.produk)}</strong>
+                            </div>
+                            <span class="testi-price">${formatRupiah(item.total_bayar)}</span>
+                        </div>
+
+                        ${noteText ? `
+                        <div class="testi-note">
+                            <i class="fa-solid fa-quote-left" style="color:var(--accent);margin-right:6px;"></i>
+                            ${escapeHtml(noteText)}
+                        </div>` : ''}
+
+                        <div class="testi-time">
+                            <span>#${escapeHtml(item.ref)}</span>
+                            <span>${escapeHtml(item.waktu || '')}</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function openLightbox(src) {
+            if (!isSafeMediaUrl(src)) return;
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightbox').classList.add('open');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('open');
+        }
+
+        document.getElementById('catalogSummary').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-action="filter-prod"]');
+            if (btn) setProductFilter(btn.getAttribute('data-prod') || '');
+        });
+
+        document.getElementById('testiContainer').addEventListener('click', (e) => {
+            const el = e.target.closest('[data-action="lightbox"]');
+            if (el) openLightbox(el.getAttribute('data-src') || '');
+        });
+
+        document.getElementById('searchInput').addEventListener('input', renderTestimoni);
+        loadPublicTestimoni();
+    </script>
+</body>
+</html>

@@ -1,0 +1,602 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Kirim Bukti Transfer - GSS TEAM STORE</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css?v=6.4.0">
+    <link rel="stylesheet" href="style.css?v=20261210-2">
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <main class="container narrow">
+        <div class="top-nav">
+            <a href="bayar.html" id="backPayLink" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke QRIS
+            </a>
+            <span class="ref-pill" id="refPill">#GSS-ORDER</span>
+        </div>
+
+        <header>
+            <h1>Kirim <span>Bukti Transfer</span></h1>
+            <p>Upload foto bukti transfer dan masukkan nomor WhatsApp aktif Anda</p>
+        </header>
+
+        <!-- 3-Step Indicator -->
+        <div class="stepper-wrap">
+            <div class="stepper">
+                <div class="step-box done">
+                    <div class="step-num"><i class="fa-solid fa-check"></i></div>
+                    <div class="step-text">
+                        <strong>Pilih Produk</strong>
+                        <span>Produk terpilih</span>
+                    </div>
+                </div>
+                <div class="step-box done">
+                    <div class="step-num"><i class="fa-solid fa-check"></i></div>
+                    <div class="step-text">
+                        <strong>Bayar QRIS</strong>
+                        <span>Pembayaran selesai</span>
+                    </div>
+                </div>
+                <div class="step-box active" id="step3Box">
+                    <div class="step-num" id="step3Num">3</div>
+                    <div class="step-text">
+                        <strong>Kirim Bukti</strong>
+                        <span id="step3Desc">Upload bukti &amp; No. WA</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div id="formSection">
+            <div class="card-box">
+                <div class="card-title">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span>Ringkasan Transaksi</span>
+                </div>
+                <div class="summary-grid" id="summaryGrid">
+                    <div class="summary-chip">
+                        <small>Produk</small>
+                        <strong id="sumProduk">-</strong>
+                    </div>
+                    <div class="summary-chip">
+                        <small>Harga + Kode Unik</small>
+                        <strong id="sumKode">-</strong>
+                    </div>
+                    <div class="summary-chip total">
+                        <small>Total Dibayar</small>
+                        <strong id="sumTotal">Rp 0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-box">
+                <div class="card-title">
+                    <i class="fa-solid fa-file-arrow-up"></i>
+                    <span>Form Konfirmasi Bukti TF</span>
+                </div>
+
+                <div class="error-alert" id="errorAlert"></div>
+
+                <form id="buktiForm">
+                    <div id="manualProductWrap" style="display:none;">
+                        <div class="form-group">
+                            <label class="form-label" for="manualProdukSelect">Pilih Produk yang Dibeli *</label>
+                            <select id="manualProdukSelect" class="input-field">
+                                <option value="">-- Pilih Paket Produk --</option>
+                                <option value="Paket 1 (Non-Permanent)" data-price="25000" data-kat="Config Fix Lag VVIP">Config Fix Lag - Paket 1 (Rp 25.000)</option>
+                                <option value="Paket 2 (Non-Permanent)" data-price="35000" data-kat="Config Fix Lag VVIP">Config Fix Lag - Paket 2 (Rp 35.000)</option>
+                                <option value="Paket 3 (Non-Permanent)" data-price="50000" data-kat="Config Fix Lag VVIP">Config Fix Lag - Paket 3 (Rp 50.000)</option>
+                                <option value="Paket 4 (Permanent)" data-price="65000" data-kat="Config Fix Lag VVIP">Config Fix Lag - Paket 4 (Rp 65.000)</option>
+                                <option value="Paket 5 (Permanent)" data-price="75000" data-kat="Config Fix Lag VVIP">Config Fix Lag - Paket 5 (Rp 75.000)</option>
+                                <option value="DRAG HS 65%" data-price="20000" data-kat="File VIP VVIP">File VIP - DRAG HS 65% (Rp 20.000)</option>
+                                <option value="DRAG HS 80%" data-price="30000" data-kat="File VIP VVIP">File VIP - DRAG HS 80% (Rp 30.000)</option>
+                                <option value="DRAG HS 95%" data-price="50000" data-kat="File VIP VVIP">File VIP - DRAG HS 95% (Rp 50.000)</option>
+                                <option value="AIMLOCK 70%" data-price="50000" data-kat="File VIP VVIP">File VIP - AIMLOCK 70% (Rp 50.000)</option>
+                                <option value="AIMLOCK 85%" data-price="80000" data-kat="File VIP VVIP">File VIP - AIMLOCK 85% (Rp 80.000)</option>
+                                <option value="AIMLOCK 100%" data-price="100000" data-kat="File VIP VVIP">File VIP - AIMLOCK 100% (Rp 100.000)</option>
+                                <option value="BODY LOCK" data-price="100000" data-kat="File VIP VVIP">File VIP - BODY LOCK (Rp 100.000)</option>
+                                <option value="BODY LOCK HS" data-price="150000" data-kat="File VIP VVIP">File VIP - BODY LOCK HS (Rp 150.000)</option>
+                                <option value="HOLOGRAM SG" data-price="50000" data-kat="File VIP VVIP">File VIP - HOLOGRAM SG (Rp 50.000)</option>
+                                <option value="HOLOGRAM BADAN" data-price="50000" data-kat="File VIP VVIP">File VIP - HOLOGRAM BADAN (Rp 50.000)</option>
+                                <option value="MINECRAFT ANDROID 8-10" data-price="80000" data-kat="Minecraft Edition">Minecraft Android 8-10 (Rp 80.000)</option>
+                                <option value="MINECRAFT ANDROID 11-16+" data-price="100000" data-kat="Minecraft Edition">Minecraft Android 11-16+ (Rp 100.000)</option>
+                                <option value="PANEL 3 DAYS" data-price="50000" data-kat="Panel VVIP">Panel VVIP - 3 Days (Rp 50.000)</option>
+                                <option value="PANEL 15 DAYS" data-price="100000" data-kat="Panel VVIP">Panel VVIP - 15 Days (Rp 100.000)</option>
+                                <option value="PANEL PERMANENT" data-price="350000" data-kat="Panel VVIP">Panel VVIP - Permanent (Rp 350.000)</option>
+                                <option value="Xit V1" data-price="12000" data-kat="File Xit VVIP">File Xit - Xit V1 Hs 60% (Rp 12.000)</option>
+                                <option value="Xit V2" data-price="17000" data-kat="File Xit VVIP">File Xit - Xit V2 Hs 72% (Rp 17.000)</option>
+                                <option value="Xit V3" data-price="22000" data-kat="File Xit VVIP">File Xit - Xit V3 Hs 79% (Rp 22.000)</option>
+                                <option value="Xit V4" data-price="33000" data-kat="File Xit VVIP">File Xit - Xit V4 Hs 85% (Rp 33.000)</option>
+                                <option value="Xit V5" data-price="45000" data-kat="File Xit VVIP">File Xit - Xit V5 Hs 95% (Rp 45.000)</option>
+                                <option value="BYPASS 5D - SINYAL JELEK" data-price="80000" data-kat="Bypass VVIP">Bypass - 5 Hari Sinyal Jelek (Rp 80.000)</option>
+                                <option value="BYPASS PERM - SINYAL JELEK" data-price="130000" data-kat="Bypass VVIP">Bypass - Permanen Sinyal Jelek (Rp 130.000)</option>
+                                <option value="BYPASS 5D - SINYAL BAGUS" data-price="100000" data-kat="Bypass VVIP">Bypass - 5 Hari Sinyal Bagus (Rp 100.000)</option>
+                                <option value="BYPASS PERM - SINYAL BAGUS" data-price="150000" data-kat="Bypass VVIP">Bypass - Permanen Sinyal Bagus (Rp 150.000)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="waInput">Nomor WhatsApp Aktif *</label>
+                        <input type="tel" id="waInput" name="wa" class="input-field" placeholder="Contoh: 081234567890" required autocomplete="tel">
+                        <div class="hint-text">Admin akan mengirim file/akses dan konfirmasi ke nomor WhatsApp ini.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="catatanInput">Nama / Catatan (Opsional)</label>
+                        <input type="text" id="catatanInput" name="catatan" class="input-field" placeholder="Contoh: Transfer dari DANA a.n Budi">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Foto Bukti Transfer (Screenshot) *</label>
+                        <div class="dropzone" id="dropzone">
+                            <input type="file" id="buktiFile" name="bukti" accept="image/*" required>
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <p id="dropText">Klik atau Tarik Foto Bukti Transfer ke Sini</p>
+                            <span>Format JPG, PNG, WEBP &bull; Otomatis diberi watermark logo toko</span>
+                        </div>
+                        <div class="preview-box" id="previewBox">
+                            <img id="previewImg" src="" alt="Preview Bukti Transfer">
+                            <div class="preview-meta" id="previewMeta"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <i class="fa-solid fa-paper-plane"></i> KIRIM BUKTI TRANSFER SEKARANG
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Success Section -->
+        <div id="successSection" class="card-box success-wrap">
+            <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+            <h2>Bukti Transfer Berhasil Dikirim!</h2>
+            <p>
+                Pesanan Anda dengan kode <strong id="doneRef">#GSS</strong> sudah masuk.<br>
+                Admin akan mengecek bukti transfer dan menghubungi WhatsApp Anda:
+            </p>
+            <div class="success-wa-badge">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span id="doneWa">-</span>
+            </div>
+            <div>
+                <img id="doneImg" class="success-proof-img" src="" alt="Bukti Transfer Terkirim">
+            </div>
+
+            <div class="action-row">
+                <a href="#" id="waAdminBtn" target="_blank" rel="noopener" class="btn-action wa">
+                    <i class="fa-brands fa-whatsapp"></i> Chat Admin Sekarang
+                </a>
+                <a href="index.html" class="btn-action home">
+                    <i class="fa-solid fa-store"></i> Kembali ke Store
+                </a>
+            </div>
+
+            <div class="storage-note" id="storageNote"></div>
+        </div>
+    </main>
+
+    <footer data-gss-footer></footer>
+
+    <script src="config.js?v=20261210-2"></script>
+    <script src="security.js?v=20261210-2"></script>
+    <script>
+        let orderData = {
+            ref: '',
+            produk: '',
+            kategori: 'Produk Digital GSS',
+            hargaDasar: 0,
+            kodeUnik: 0,
+            totalBayar: 0,
+            metode: 'QRIS Otomatis'
+        };
+        let selectedFile = null;
+        let watermarkedBlob = null;
+        let watermarkedDataUrl = '';
+        let watermarkReady = false;
+
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function normalizeWa(raw) {
+            const digits = (raw || '').replace(/[^0-9]/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) return '62' + digits.slice(1);
+            if (digits.startsWith('8')) return '62' + digits;
+            return digits;
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorAlert');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('errorAlert').style.display = 'none';
+        }
+
+        (function initBuktiPage() {
+            const params = new URLSearchParams(window.location.search);
+            let ref = (params.get('ref') || '').trim();
+            let produk = (params.get('produk') || '').trim();
+            let kategori = (params.get('kategori') || '').trim();
+            let harga = parseInt(params.get('harga') || '0', 10);
+            let kode = parseInt(params.get('kode') || '0', 10);
+            let total = parseInt(params.get('total') || '0', 10);
+            let metode = (params.get('metode') || '').trim();
+
+            if (!produk) {
+                try {
+                    const last = JSON.parse(sessionStorage.getItem('gss_last_order') || 'null');
+                    if (last && last.produk) {
+                        ref = ref || last.ref;
+                        produk = last.produk;
+                        kategori = kategori || last.kategori || 'Produk Digital GSS';
+                        harga = harga || last.hargaDasar || 0;
+                        kode = kode || last.kodeUnik || 0;
+                        total = total || last.totalBayar || 0;
+                    }
+                } catch (e) {}
+            }
+
+            if (kode < 0 || kode > 100) kode = 0;
+            if (!ref) {
+                ref = 'GSS-' + Date.now().toString(36).toUpperCase() + Math.floor(100 + Math.random() * 900);
+            }
+            if (total <= 0 && harga > 0) {
+                total = harga + kode;
+            }
+
+            orderData = {
+                ref,
+                produk,
+                kategori: kategori || 'Produk Digital GSS',
+                hargaDasar: harga,
+                kodeUnik: kode,
+                totalBayar: total,
+                metode: metode || 'QRIS Otomatis'
+            };
+
+            document.getElementById('refPill').textContent = '#' + ref;
+
+            if (produk && total > 0) {
+                document.getElementById('sumProduk').textContent = produk;
+                document.getElementById('sumKode').textContent = harga > 0
+                    ? `${formatRupiah(harga)} + ${formatRupiah(kode)}`
+                    : formatRupiah(total);
+                document.getElementById('sumTotal').textContent = formatRupiah(total);
+
+                const backParams = new URLSearchParams({
+                    ref,
+                    produk,
+                    harga: String(harga || total),
+                    kategori: orderData.kategori
+                });
+                document.getElementById('backPayLink').href = 'bayar.html?' + backParams.toString();
+            } else {
+                document.getElementById('summaryGrid').style.display = 'none';
+                document.getElementById('manualProductWrap').style.display = 'block';
+                document.getElementById('backPayLink').href = 'index.html';
+                document.getElementById('backPayLink').innerHTML = '<i class="fa-solid fa-arrow-left"></i> Kembali ke Store';
+            }
+        })();
+
+        // Watermark foto bukti TF dengan logo.jpg di tengah layar (opacity 50%)
+        function applyCenterWatermark(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    const baseImg = new Image();
+                    baseImg.onload = function () {
+                        let w = baseImg.width;
+                        let h = baseImg.height;
+                        const maxDim = 1400;
+                        if (w > maxDim || h > maxDim) {
+                            if (w >= h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(baseImg, 0, 0, w, h);
+
+                        const logoImg = new Image();
+                        logoImg.onload = function () {
+                            const opacity = (window.GSS_CONFIG && typeof window.GSS_CONFIG.watermarkOpacity === 'number')
+                                ? window.GSS_CONFIG.watermarkOpacity
+                                : 0.5;
+                            const logoTargetW = Math.max(80, Math.round(Math.min(w, h) * 0.48));
+                            const logoTargetH = Math.round(logoTargetW * (logoImg.height / Math.max(1, logoImg.width)));
+                            const x = Math.round((w - logoTargetW) / 2);
+                            const y = Math.round((h - logoTargetH) / 2);
+
+                            ctx.save();
+                            ctx.globalAlpha = opacity;
+                            ctx.drawImage(logoImg, x, y, logoTargetW, logoTargetH);
+                            ctx.restore();
+
+                            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                            canvas.toBlob(function (blob) {
+                                resolve({ blob: blob || file, dataUrl, applied: true });
+                            }, 'image/jpeg', 0.9);
+                        };
+                        logoImg.onerror = function () {
+                            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                            canvas.toBlob(function (blob) {
+                                resolve({ blob: blob || file, dataUrl, applied: false });
+                            }, 'image/jpeg', 0.9);
+                        };
+                        logoImg.src = (window.GSS_CONFIG && window.GSS_CONFIG.watermarkLogo) || 'logo.jpg';
+                    };
+                    baseImg.onerror = function () {
+                        resolve({ blob: file, dataUrl: ev.target.result, applied: false });
+                    };
+                    baseImg.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Preview Image Upload + Auto Watermark
+        const fileInput = document.getElementById('buktiFile');
+        const dropzone = document.getElementById('dropzone');
+
+        fileInput.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                handleSelectedFile(this.files[0]);
+            }
+        });
+
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropzone.addEventListener(evt, e => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evt => {
+            dropzone.addEventListener(evt, e => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+            });
+        });
+
+        async function handleSelectedFile(file) {
+            hideError();
+            if (!file.type.startsWith('image/')) {
+                showError('File harus berupa gambar (JPG, PNG, WEBP, atau GIF).');
+                fileInput.value = '';
+                selectedFile = null;
+                return;
+            }
+            if (file.size > 8 * 1024 * 1024) {
+                showError('Ukuran gambar maksimal 8 MB.');
+                fileInput.value = '';
+                selectedFile = null;
+                return;
+            }
+            selectedFile = file;
+            document.getElementById('dropText').textContent = 'Memproses Watermark Logo...';
+
+            const wm = await applyCenterWatermark(file);
+            watermarkedBlob = wm.blob;
+            watermarkedDataUrl = wm.dataUrl;
+            watermarkReady = wm.applied;
+
+            document.getElementById('previewImg').src = watermarkedDataUrl;
+            document.getElementById('previewMeta').textContent =
+                `${file.name} (${(watermarkedBlob.size / 1024).toFixed(1)} KB) • Watermark Logo 50% Aktif`;
+            document.getElementById('previewBox').style.display = 'block';
+            document.getElementById('dropText').textContent = 'Ganti Foto Bukti Transfer';
+        }
+
+        async function collectDeviceInfo() {
+            const ua = navigator.userAgent || '';
+            let deviceType = /Tablet|iPad/i.test(ua) ? 'Tablet' : (/Mobi|Android|iPhone/i.test(ua) ? 'Mobile' : 'Desktop');
+            let os = 'Unknown OS';
+            let model = '';
+            let browser = 'Browser';
+
+            if (/Windows NT 10\.0/i.test(ua)) os = 'Windows 10/11';
+            else if (/Android\s+([0-9.]+)/i.test(ua)) os = 'Android ' + ua.match(/Android\s+([0-9.]+)/i)[1];
+            else if (/iPhone OS\s+([0-9_]+)/i.test(ua)) os = 'iOS ' + ua.match(/iPhone OS\s+([0-9_]+)/i)[1].replace(/_/g, '.');
+            else if (/iPad.*OS\s+([0-9_]+)/i.test(ua)) os = 'iPadOS ' + ua.match(/iPad.*OS\s+([0-9_]+)/i)[1].replace(/_/g, '.');
+            else if (/Mac OS X/i.test(ua)) os = 'macOS';
+            else if (/Linux/i.test(ua)) os = 'Linux';
+
+            if (/SamsungBrowser\/([0-9.]+)/i.test(ua)) browser = 'Samsung Internet ' + ua.match(/SamsungBrowser\/([0-9.]+)/i)[1];
+            else if (/EdgA?\/([0-9.]+)/i.test(ua)) browser = 'Edge ' + ua.match(/EdgA?\/([0-9.]+)/i)[1];
+            else if (/OPR\/([0-9.]+)/i.test(ua)) browser = 'Opera ' + ua.match(/OPR\/([0-9.]+)/i)[1];
+            else if (/Firefox\/([0-9.]+)/i.test(ua)) browser = 'Firefox ' + ua.match(/Firefox\/([0-9.]+)/i)[1];
+            else if (/Chrome\/([0-9.]+)/i.test(ua)) browser = 'Chrome ' + ua.match(/Chrome\/([0-9.]+)/i)[1];
+            else if (/Safari\/([0-9.]+)/i.test(ua) && /Version\/([0-9.]+)/i.test(ua)) browser = 'Safari ' + ua.match(/Version\/([0-9.]+)/i)[1];
+
+            // Model dari UserAgent (Android Build/Model atau iPhone)
+            if (/iPhone/i.test(ua)) model = 'Apple iPhone';
+            else if (/iPad/i.test(ua)) model = 'Apple iPad';
+            else {
+                const m = ua.match(/Android\s+[^;)]+;\s*([^;)]+?)(?:\s+Build\/|\))/i);
+                if (m && m[1] && !/^K$/i.test(m[1].trim())) {
+                    model = m[1].trim();
+                }
+            }
+
+            // High-entropy User-Agent Client Hints (Android/Chrome modern)
+            if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === 'function') {
+                try {
+                    const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
+                    if (hints.model) model = hints.model;
+                    if (hints.platform) {
+                        const pv = hints.platformVersion ? ' ' + hints.platformVersion.split('.')[0] : '';
+                        if (hints.platform === 'Windows' && hints.platformVersion && parseInt(hints.platformVersion.split('.')[0], 10) >= 13) {
+                            os = 'Windows 11';
+                        } else {
+                            os = hints.platform + pv;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            return {
+                device_type: deviceType,
+                os: os,
+                model: model || (deviceType === 'Desktop' ? 'PC / Laptop' : 'Smartphone'),
+                browser: browser,
+                screen: `${window.screen.width}x${window.screen.height}`,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+                language: navigator.language || '',
+                user_agent: ua.slice(0, 260)
+            };
+        }
+
+        document.getElementById('buktiForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            hideError();
+
+            const waRaw = document.getElementById('waInput').value.trim();
+            const waDigits = waRaw.replace(/[^0-9]/g, '');
+            if (waDigits.length < 8 || waDigits.length > 16) {
+                showError('Masukkan nomor WhatsApp yang valid (minimal 8 digit).');
+                return;
+            }
+
+            let produk = orderData.produk;
+            let kategori = orderData.kategori;
+            let totalBayar = orderData.totalBayar;
+            let hargaDasar = orderData.hargaDasar;
+            let kodeUnik = orderData.kodeUnik;
+
+            if (!produk || totalBayar <= 0) {
+                const sel = document.getElementById('manualProdukSelect');
+                const opt = sel && sel.options[sel.selectedIndex];
+                produk = sel ? sel.value.trim() : '';
+                hargaDasar = opt ? parseInt(opt.getAttribute('data-price') || '0', 10) : 0;
+                kategori = (opt && opt.getAttribute('data-kat')) || 'Produk Digital GSS';
+                kodeUnik = 0;
+                totalBayar = hargaDasar;
+                if (!produk || totalBayar <= 0) {
+                    showError('Pilih produk yang Anda beli terlebih dahulu.');
+                    return;
+                }
+            }
+
+            if (!selectedFile) {
+                showError('Silakan pilih foto bukti transfer terlebih dahulu.');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> MENGUPLOAD BUKTI...';
+
+            if (!watermarkedBlob) {
+                const wm = await applyCenterWatermark(selectedFile);
+                watermarkedBlob = wm.blob;
+                watermarkedDataUrl = wm.dataUrl;
+                watermarkReady = wm.applied;
+            }
+
+            const uploadFileName = (orderData.ref || 'bukti') + '.jpg';
+            const catatan = document.getElementById('catatanInput').value.trim();
+            const deviceInfo = await collectDeviceInfo();
+
+            // 0. Upload ke Cloudinary folder "gss-bukti-tf" jika dikonfigurasi di config.js
+            let cloudUrl = '';
+            const cldName = (window.GSS_CONFIG && window.GSS_CONFIG.cloudinaryCloudName || '').trim();
+            const cldPreset = (window.GSS_CONFIG && window.GSS_CONFIG.cloudinaryUploadPreset || '').trim();
+            if (cldName && cldPreset) {
+                try {
+                    const cldForm = new FormData();
+                    cldForm.append('file', watermarkedBlob, uploadFileName);
+                    cldForm.append('upload_preset', cldPreset);
+                    cldForm.append('folder', 'gss-bukti-tf');
+                    cldForm.append('public_id', orderData.ref || ('bukti-' + Date.now()));
+                    const cldRes = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cldName)}/image/upload`, {
+                        method: 'POST',
+                        body: cldForm
+                    });
+                    const cldJson = await cldRes.json().catch(() => null);
+                    if (cldRes.ok && cldJson && cldJson.secure_url) {
+                        cloudUrl = cldJson.secure_url;
+                    }
+                } catch (e) {}
+            }
+
+            // Simpan & kirim ke Telegram via server PHP (upload_bukti.php)
+            const formData = new FormData();
+            formData.append('ref', orderData.ref);
+            formData.append('produk', produk);
+            formData.append('kategori', kategori);
+            formData.append('harga_dasar', String(hargaDasar));
+            formData.append('kode_unik', String(kodeUnik));
+            formData.append('total_bayar', String(totalBayar));
+            formData.append('wa', waDigits);
+            formData.append('metode', orderData.metode || 'QRIS Otomatis');
+            formData.append('catatan', catatan);
+            formData.append('watermarked', watermarkReady ? '1' : '0');
+            formData.append('cloud_url', cloudUrl);
+            formData.append('device_info', JSON.stringify(deviceInfo));
+            formData.append('bukti', watermarkedBlob, uploadFileName);
+
+            try {
+                const res = await fetch('upload_bukti.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const text = await res.text();
+                let json = null;
+                try { json = JSON.parse(text); } catch (err) {}
+
+                if (res.ok && json && json.success && json.data) {
+                    showSuccessState(json.data);
+                    return;
+                }
+                showError((json && json.message) || 'Gagal mengupload bukti transfer.');
+            } catch (err) {
+                showError('Gagal terhubung ke server upload. Pastikan server PHP aktif.');
+            }
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> KIRIM BUKTI TRANSFER SEKARANG';
+        });
+
+        function showSuccessState(rec) {
+            document.getElementById('formSection').style.display = 'none';
+            document.getElementById('successSection').style.display = 'block';
+
+            const step3Box = document.getElementById('step3Box');
+            step3Box.classList.remove('active');
+            step3Box.classList.add('done');
+            document.getElementById('step3Num').innerHTML = '<i class="fa-solid fa-check"></i>';
+            document.getElementById('step3Desc').textContent = 'Bukti berhasil dikirim!';
+
+            document.getElementById('doneRef').textContent = '#' + rec.ref;
+            document.getElementById('doneWa').textContent = rec.wa;
+            document.getElementById('doneImg').src = watermarkedDataUrl || document.getElementById('previewImg').src;
+
+            const waMsg = `Halo Admin GSS TEAM, saya sudah bayar dan upload bukti transfer.\nRef: #${rec.ref}\nProduk: ${rec.produk}\nTotal: ${formatRupiah(rec.total_bayar)}\nNo. WA saya: ${rec.wa}`;
+            document.getElementById('waAdminBtn').href = window.GSS_WA_LINK(waMsg);
+
+            const noteEl = document.getElementById('storageNote');
+            noteEl.innerHTML = `<i class="fa-solid fa-shield-halved" style="color:var(--success);"></i> Bukti transfer Anda telah diterima dan hanya dapat dilihat oleh <strong>Admin GSS TEAM</strong>. Mohon tunggu balasan di WhatsApp Anda.`;
+        }
+    </script>
+</body>
+</html>

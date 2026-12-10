@@ -1,0 +1,477 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Pembayaran QRIS - GSS TEAM STORE</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css?v=6.4.0">
+    <link rel="stylesheet" href="style.css?v=20261210-2">
+    <script src="vendor/js/qrcode.min.js?v=1.0.0"></script>
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <main class="container">
+        <div class="top-nav">
+            <a href="index.html" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> Ganti Produk
+            </a>
+            <span class="ref-pill" id="refPill">#GSS-ORDER</span>
+        </div>
+
+        <header>
+            <h1>Selesaikan <span>Pembayaran</span></h1>
+            <p>Scan QRIS di bawah — nominal otomatis terisi termasuk kode unik (1–100 perak)</p>
+        </header>
+
+        <!-- 3-Step Indicator -->
+        <div class="stepper-wrap">
+            <div class="stepper">
+                <div class="step-box done">
+                    <div class="step-num"><i class="fa-solid fa-check"></i></div>
+                    <div class="step-text">
+                        <strong>Pilih Produk</strong>
+                        <span>Produk sudah dipilih</span>
+                    </div>
+                </div>
+                <div class="step-box active">
+                    <div class="step-num">2</div>
+                    <div class="step-text">
+                        <strong>Bayar QRIS</strong>
+                        <span>Nominal otomatis saat scan</span>
+                    </div>
+                </div>
+                <div class="step-box">
+                    <div class="step-num">3</div>
+                    <div class="step-text">
+                        <strong>Kirim Bukti</strong>
+                        <span>Upload bukti ke buktitf.html</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="paymentContent" class="pay-grid" style="display:none;">
+            <!-- Kiri: Pilihan Metode Pembayaran (QRIS / No. DANA) -->
+            <div class="card-box" style="margin-bottom:0;">
+                <div class="method-tabs">
+                    <button type="button" class="method-tab-btn active" id="tabBtnQris" onclick="switchPayMethod('qris')">
+                        <i class="fa-solid fa-qrcode"></i> QRIS Otomatis
+                    </button>
+                    <button type="button" class="method-tab-btn" id="tabBtnDana" onclick="switchPayMethod('dana')">
+                        <i class="fa-solid fa-wallet"></i> No. DANA
+                    </button>
+                </div>
+
+                <!-- Panel QRIS -->
+                <div id="panelQris" class="qris-wrap">
+                    <div class="auto-badge">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Nominal Terisi Otomatis Saat Scan
+                    </div>
+
+                    <div class="qr-frame" onclick="openZoom()" title="Klik untuk perbesar barcode QRIS">
+                        <div id="qrBarcodeBox"></div>
+                    </div>
+
+                    <div class="qr-merchant">
+                        Merchant: <strong>Xinn Store</strong> &bull; QRIS DANA
+                    </div>
+
+                    <div class="qr-actions">
+                        <button type="button" class="btn-mini" onclick="openZoom()">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i> Perbesar Barcode
+                        </button>
+                        <button type="button" class="btn-mini" onclick="downloadQrisBarcode()">
+                            <i class="fa-solid fa-download"></i> Download QRIS
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Panel No. DANA -->
+                <div id="panelDana" style="display:none;">
+                    <div class="dana-box">
+                        <div class="dana-label">Nomor DANA Tujuan</div>
+                        <div class="dana-number-display" id="danaNumberDisplay" data-dana-number>-</div>
+                        <button type="button" class="btn-copy-dana" onclick="copyDanaNumber()">
+                            <i class="fa-regular fa-copy"></i> Salin Nomor DANA
+                        </button>
+                    </div>
+                    <div class="instructions" style="margin-top:12px;">
+                        <strong>Cara Transfer via No. DANA:</strong>
+                        <ol>
+                            <li>Buka aplikasi <strong>DANA</strong> di HP Anda.</li>
+                            <li>Pilih menu <strong>Kirim</strong> lalu masukkan nomor tujuan <strong data-dana-number>-</strong>.</li>
+                            <li>Masukkan nominal pas sesuai <strong>Total Wajib Transfer</strong> di samping (termasuk kode unik).</li>
+                            <li>Screenshot bukti transfer lalu kirim di step berikutnya.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kanan: Detail Produk, Harga & Kode Unik 1-100 -->
+            <div class="card-box" style="margin-bottom:0;">
+                <div class="card-title">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span>Rincian Pesanan Anda</span>
+                </div>
+
+                <div class="detail-list">
+                    <div class="detail-row">
+                        <span>Kategori</span>
+                        <strong id="kategoriDisplay">-</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Produk Dipilih</span>
+                        <strong id="produkDisplay">-</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Harga Produk</span>
+                        <strong id="hargaDasarDisplay">Rp 0</strong>
+                    </div>
+                    <div class="detail-row kode">
+                        <span>Kode Unik (1–100 perak)</span>
+                        <strong id="kodeUnikDisplay">+ Rp 0</strong>
+                    </div>
+                </div>
+
+                <div class="total-box">
+                    <div class="total-label">Total Wajib Transfer (Otomatis di QR)</div>
+                    <div class="total-amount" id="totalBayarDisplay">Rp 0</div>
+                    <button type="button" class="btn-copy" onclick="copyNominal()">
+                        <i class="fa-regular fa-copy"></i> Salin Nominal
+                    </button>
+                </div>
+
+                <div class="instructions">
+                    <strong>Cara Bayar QRIS:</strong>
+                    <ol>
+                        <li>Buka DANA, GoPay, OVO, ShopeePay, atau Mobile Banking.</li>
+                        <li>Scan barcode QRIS di samping (atau klik <strong>Download QRIS</strong> lalu scan dari galeri).</li>
+                        <li>Nominal <strong>sudah otomatis terisi</strong>, tinggal cek lalu konfirmasi bayar.</li>
+                        <li>Setelah transfer berhasil, klik tombol hijau di bawah untuk kirim bukti ke <strong>buktitf.html</strong>.</li>
+                    </ol>
+                </div>
+
+                <a href="buktitf.html" id="nextBuktiBtn" class="btn-next">
+                    <i class="fa-solid fa-circle-check"></i> Sudah Bayar? Kirim Bukti Sekarang
+                </a>
+            </div>
+        </div>
+
+        <div id="emptyContent" class="card-box empty-box" style="display:none;">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <h2>Belum Ada Produk Dipilih</h2>
+            <p>Silakan pilih produk terlebih dahulu dari halaman utama store agar nominal QRIS terbaca otomatis.</p>
+            <a href="index.html" class="btn-next" style="max-width: 280px; margin: 0 auto;">
+                <i class="fa-solid fa-store"></i> Pilih Produk di Store
+            </a>
+        </div>
+    </main>
+
+    <footer data-gss-footer></footer>
+
+    <div class="zoom-modal" id="zoomModal" onclick="closeZoom()">
+        <img id="zoomQrImg" src="" alt="Barcode QRIS Zoom">
+    </div>
+
+    <div class="toast" id="toast">Berhasil disalin!</div>
+
+    <script src="config.js?v=20261210-2"></script>
+    <script src="security.js?v=20261210-2"></script>
+    <script>
+        let currentOrder = null;
+        let currentQrPayload = '';
+        let renderedQrDataUrl = '';
+        let selectedMethod = 'QRIS Otomatis';
+
+        function updateNextLink() {
+            if (!currentOrder) return;
+            const nextParams = new URLSearchParams({
+                ref: currentOrder.ref,
+                produk: currentOrder.produk,
+                kategori: currentOrder.kategori,
+                harga: String(currentOrder.hargaDasar),
+                kode: String(currentOrder.kodeUnik),
+                total: String(currentOrder.totalBayar),
+                metode: selectedMethod
+            });
+            document.getElementById('nextBuktiBtn').href = 'buktitf.html?' + nextParams.toString();
+        }
+
+        function switchPayMethod(mode) {
+            const pQris = document.getElementById('panelQris');
+            const pDana = document.getElementById('panelDana');
+            const bQris = document.getElementById('tabBtnQris');
+            const bDana = document.getElementById('tabBtnDana');
+            const danaNo = window.GSS_DANA_NUMBER ? window.GSS_DANA_NUMBER() : '';
+
+            if (mode === 'dana') {
+                pQris.style.display = 'none';
+                pDana.style.display = 'block';
+                bQris.classList.remove('active');
+                bDana.classList.add('active');
+                selectedMethod = 'No. DANA (' + danaNo + ')';
+            } else {
+                pQris.style.display = 'flex';
+                pDana.style.display = 'none';
+                bQris.classList.add('active');
+                bDana.classList.remove('active');
+                selectedMethod = 'QRIS Otomatis';
+            }
+            updateNextLink();
+        }
+
+        function copyDanaNumber() {
+            const danaNo = window.GSS_DANA_NUMBER ? window.GSS_DANA_NUMBER() : '';
+            if (!danaNo) return;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(danaNo).then(() => showToast('Nomor DANA ' + danaNo + ' tersalin!'))
+                    .catch(() => fallbackCopyText(danaNo, 'Nomor DANA ' + danaNo + ' tersalin!'));
+            } else {
+                fallbackCopyText(danaNo, 'Nomor DANA ' + danaNo + ' tersalin!');
+            }
+        }
+
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num).toLocaleString('id-ID');
+        }
+
+        function generateRef() {
+            return 'GSS-' + Date.now().toString(36).toUpperCase() + Math.floor(100 + Math.random() * 900);
+        }
+
+        // Kode unik acak 1 sampai 100 perak SAJA (tidak pernah > 100)
+        function generateKodeUnikMax100() {
+            return Math.floor(Math.random() * 100) + 1;
+        }
+
+        function crc16CCITT(str) {
+            let crc = 0xFFFF;
+            for (let i = 0; i < str.length; i++) {
+                crc ^= (str.charCodeAt(i) & 0xFF) << 8;
+                for (let j = 0; j < 8; j++) {
+                    if (crc & 0x8000) {
+                        crc = ((crc << 1) & 0xFFFF) ^ 0x1021;
+                    } else {
+                        crc = (crc << 1) & 0xFFFF;
+                    }
+                }
+            }
+            return crc.toString(16).toUpperCase().padStart(4, '0');
+        }
+
+        function buildDynamicQris(staticQris, nominal) {
+            let base = staticQris.replace('010211', '010212');
+            const crcIdx = base.indexOf('6304');
+            if (crcIdx !== -1) {
+                base = base.substring(0, crcIdx);
+            }
+            const amtStr = String(Math.round(nominal));
+            const tag54 = '54' + String(amtStr.length).padStart(2, '0') + amtStr;
+            const idx58 = base.indexOf('5802ID');
+            const payloadWithoutCrc = idx58 !== -1
+                ? base.slice(0, idx58) + tag54 + base.slice(idx58) + '6304'
+                : base + tag54 + '6304';
+            return payloadWithoutCrc + crc16CCITT(payloadWithoutCrc);
+        }
+
+        function renderBarcodeOnly(qrisPayload) {
+            const box = document.getElementById('qrBarcodeBox');
+            box.innerHTML = '';
+
+            if (typeof QRCode !== 'undefined') {
+                try {
+                    new QRCode(box, {
+                        text: qrisPayload,
+                        width: 228,
+                        height: 228,
+                        colorDark: '#000000',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                    setTimeout(() => {
+                        const canvas = box.querySelector('canvas');
+                        const img = box.querySelector('img');
+                        if (canvas) {
+                            renderedQrDataUrl = canvas.toDataURL('image/png');
+                        } else if (img && img.src) {
+                            renderedQrDataUrl = img.src;
+                        }
+                    }, 60);
+                    return;
+                } catch (e) {}
+            }
+
+            const fallbackUrl = 'https://quickchart.io/qr?size=300&margin=1&text=' + encodeURIComponent(qrisPayload);
+            const img = document.createElement('img');
+            img.src = fallbackUrl;
+            img.alt = 'QRIS Barcode';
+            renderedQrDataUrl = fallbackUrl;
+            box.appendChild(img);
+        }
+
+        (function initPaymentPage() {
+            const params = new URLSearchParams(window.location.search);
+            const produk = (params.get('produk') || '').trim();
+            const hargaParam = parseInt(params.get('harga') || '0', 10);
+            const kategori = (params.get('kategori') || 'Produk Digital GSS').trim();
+            let ref = (params.get('ref') || '').trim();
+
+            if (!produk || !Number.isFinite(hargaParam) || hargaParam <= 0) {
+                document.getElementById('emptyContent').style.display = 'block';
+                return;
+            }
+
+            if (!ref) {
+                ref = generateRef();
+            }
+
+            const storageKey = 'gss_order_' + ref;
+            let saved = null;
+            try {
+                saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+            } catch (e) {
+                saved = null;
+            }
+
+            let kodeUnik;
+            if (saved && saved.produk === produk && saved.hargaDasar === hargaParam && saved.kodeUnik >= 1 && saved.kodeUnik <= 100) {
+                kodeUnik = saved.kodeUnik;
+            } else {
+                kodeUnik = generateKodeUnikMax100();
+            }
+
+            const totalBayar = hargaParam + kodeUnik;
+
+            currentOrder = {
+                ref: ref,
+                produk: produk,
+                kategori: kategori,
+                hargaDasar: hargaParam,
+                kodeUnik: kodeUnik,
+                totalBayar: totalBayar,
+                createdAt: (saved && saved.createdAt) ? saved.createdAt : new Date().toISOString()
+            };
+
+            try {
+                sessionStorage.setItem(storageKey, JSON.stringify(currentOrder));
+                sessionStorage.setItem('gss_last_order', JSON.stringify(currentOrder));
+            } catch (e) {}
+
+            if (!params.get('ref')) {
+                params.set('ref', ref);
+                window.history.replaceState(null, '', '?' + params.toString());
+            }
+
+            document.getElementById('refPill').textContent = '#' + ref;
+            document.getElementById('kategoriDisplay').textContent = kategori;
+            document.getElementById('produkDisplay').textContent = produk;
+            document.getElementById('hargaDasarDisplay').textContent = formatRupiah(hargaParam);
+            document.getElementById('kodeUnikDisplay').textContent = '+ ' + formatRupiah(kodeUnik);
+            document.getElementById('totalBayarDisplay').textContent = formatRupiah(totalBayar);
+
+            const staticQris = (window.GSS_CONFIG && window.GSS_CONFIG.staticQris) || '';
+            currentQrPayload = buildDynamicQris(staticQris, totalBayar);
+            renderBarcodeOnly(currentQrPayload);
+
+            const danaNo = window.GSS_DANA_NUMBER ? window.GSS_DANA_NUMBER() : '';
+            document.querySelectorAll('[data-dana-number]').forEach(el => { el.textContent = danaNo; });
+
+            updateNextLink();
+
+            document.getElementById('paymentContent').style.display = 'grid';
+        })();
+
+        function downloadQrisBarcode() {
+            if (!currentOrder) return;
+            const box = document.getElementById('qrBarcodeBox');
+            const canvas = box.querySelector('canvas');
+            const img = box.querySelector('img');
+            const sourceEl = canvas || img;
+
+            if (sourceEl) {
+                try {
+                    const pad = 28;
+                    const size = 280;
+                    const out = document.createElement('canvas');
+                    out.width = size + pad * 2;
+                    out.height = size + pad * 2;
+                    const c = out.getContext('2d');
+                    c.fillStyle = '#ffffff';
+                    c.fillRect(0, 0, out.width, out.height);
+                    c.drawImage(sourceEl, pad, pad, size, size);
+
+                    const a = document.createElement('a');
+                    a.href = out.toDataURL('image/png');
+                    a.download = `QRIS-${currentOrder.ref}-${currentOrder.totalBayar}.png`;
+                    a.click();
+                    showToast('Barcode QRIS didownload!');
+                    return;
+                } catch (e) {}
+            }
+
+            if (renderedQrDataUrl) {
+                const a = document.createElement('a');
+                a.href = renderedQrDataUrl;
+                a.download = `QRIS-${currentOrder.ref}.png`;
+                a.click();
+            }
+        }
+
+        function copyNominal() {
+            if (!currentOrder) return;
+            const text = String(currentOrder.totalBayar);
+            const msg = 'Nominal ' + formatRupiah(currentOrder.totalBayar) + ' tersalin!';
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => showToast(msg))
+                    .catch(() => fallbackCopyText(text, msg));
+            } else {
+                fallbackCopyText(text, msg);
+            }
+        }
+
+        function fallbackCopyText(text, msg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(msg || ('Tersalin: ' + text));
+            } catch (e) {
+                alert('Salin: ' + text);
+            }
+            document.body.removeChild(ta);
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = '✅ ' + msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2200);
+        }
+
+        function openZoom() {
+            const box = document.getElementById('qrBarcodeBox');
+            const canvas = box.querySelector('canvas');
+            const img = box.querySelector('img');
+            let src = renderedQrDataUrl;
+            if (canvas) src = canvas.toDataURL('image/png');
+            else if (img && img.src) src = img.src;
+            if (!src) return;
+            document.getElementById('zoomQrImg').src = src;
+            document.getElementById('zoomModal').classList.add('open');
+        }
+
+        function closeZoom() {
+            document.getElementById('zoomModal').classList.remove('open');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>GSS TEAM VVIP - Amethyst Edition</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css?v=6.4.0">
+    
+    <link rel="stylesheet" href="style.css?v=20261210-2">
+</head>
+
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <main class="container narrow">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+            <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border-subtle);color:var(--text-primary);text-decoration:none;font-size:0.84rem;font-weight:700;">
+                <i class="fa-solid fa-arrow-left" style="color:var(--accent);"></i> Kembali ke Store
+            </a>
+            <span style="padding:6px 12px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid var(--border-accent);color:var(--accent);font-size:0.75rem;font-weight:800;">
+                Step 1 / 3 &bull; Pilih Produk
+            </span>
+        </div>
+        <header>
+            <h1>GSS TEAM <span>VVIP</span></h1>
+            <p>Akses eksklusif Android Panel Non-root &amp; Root</p>
+        </header>
+
+        <!-- CARD PREVIEW -->
+        <div class="card">
+            <h3>⚙️ PANEL VVIP NO ROOT</h3>
+            <ul>
+                <li>Auto Headshot &amp; Aimlock</li>
+                <li>Aim FOV &amp; Neck Control</li>
+                <li>Bebas Rules Isian Hide</li>
+                <li>Support All Device Android (8 - 16+)</li>
+                <li>Anti Banned / Blacklist (No Virtual)</li>
+            </ul>
+            <a href="vpanel.html" class="btn btn-outline">
+                <i class="fa-solid fa-play"></i> Lihat Preview Video
+            </a>
+        </div>
+
+        <!-- Section Pilih Paket (Vertikal / Ke Bawah) -->
+        <h2 class="section-title">Pilih List Panel VVIP</h2>
+        <div class="list-products" id="productList">
+            <div class="product-card" data-name="PANEL 3 DAYS" data-price="50">
+                <div class="product-info">
+                    <h4>📱 PANEL 3 HARI</h4>
+                    <p>Akses Full Fitur Panel VVIP selama 3 Hari</p>
+                </div>
+                <div class="product-right">
+                    <div class="price">Rp 50.000</div>
+                    <div class="radio-circle"></div>
+                </div>
+            </div>
+
+            <div class="product-card" data-name="PANEL 15 DAYS" data-price="100">
+                <div class="product-info">
+                    <h4>📱 PANEL 15 HARI</h4>
+                    <p>Akses Full Fitur Panel VVIP selama 15 Hari</p>
+                </div>
+                <div class="product-right">
+                    <div class="price">Rp 100.000</div>
+                    <div class="radio-circle"></div>
+                </div>
+            </div>
+
+            <div class="product-card" data-name="PANEL PERMANENT" data-price="350">
+                <div class="product-info">
+                    <h4>👑 PANEL PERMANENT</h4>
+                    <p>Akses Lifetime Permanent Seumur Hidup</p>
+                </div>
+                <div class="product-right">
+                    <div class="price">Rp 350.000</div>
+                    <div class="radio-circle"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Card -->
+        <h2 class="section-title">Ringkasan Pembelian</h2>
+        <div class="summary-card">
+            <div class="summary-row">
+                <span>Paket Dipilih</span>
+                <span id="selectedProductDisplay" style="color: var(--text-primary); font-weight: 600;">-</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total Bayar</span>
+                <span id="totalPriceDisplay" class="total-price">Rp 0</span>
+            </div>
+            <button id="confirmBtn" class="btn-buy" type="button" disabled>
+                🚀 Order QRIS Otomatis
+            </button>
+        </div>
+    </main>
+
+    <script>
+        let selectedProduct = null;
+        let selectedPrice = 0;
+
+        const productCards = document.querySelectorAll('.product-card');
+        const selectedProductDisplay = document.getElementById('selectedProductDisplay');
+        const totalPriceDisplay = document.getElementById('totalPriceDisplay');
+        const confirmBtn = document.getElementById('confirmBtn');
+
+        productCards.forEach(card => {
+            card.addEventListener('click', () => {
+                productCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+
+                selectedProduct = card.getAttribute('data-name');
+                selectedPrice = parseInt(card.getAttribute('data-price')) * 1000;
+
+                updateSummary();
+            });
+        });
+
+        function updateSummary() {
+            if (!selectedProduct) return;
+            selectedProductDisplay.textContent = selectedProduct;
+            totalPriceDisplay.textContent = 'Rp ' + selectedPrice.toLocaleString('id-ID');
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = '🚀 Lanjut Bayar QRIS →';
+        }
+
+        // Lanjut ke Halaman Pembayaran QRIS Statis (Step 2)
+        confirmBtn.addEventListener("click", function () {
+            if (!selectedProduct || selectedPrice === 0) {
+                alert("Silakan pilih produk!");
+                return;
+            }
+
+            confirmBtn.innerText = "MEMBUKA HALAMAN BAYAR...";
+            confirmBtn.disabled = true;
+
+            const refCode = "GSS-" + Date.now().toString(36).toUpperCase() + Math.floor(100 + Math.random() * 900);
+            const params = new URLSearchParams({
+                ref: refCode,
+                produk: selectedProduct,
+                harga: String(selectedPrice),
+                kategori: "Panel VVIP"
+            });
+            window.location.href = "bayar.html?" + params.toString();
+        });
+
+        </script>
+    <script src="config.js?v=20261210-2"></script>
+    <script src="security.js?v=20261210-2"></script>
+</body>
+</html>

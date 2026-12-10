@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>GSS TEAM VVIP - Bypass Edition</title>
+    <link rel="icon" type="image/png" href="poto/gss.jpg">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="style.css?v=20261210-1">
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <main class="container narrow">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+            <a href="index.html" style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border-subtle);color:var(--text-primary);text-decoration:none;font-size:0.84rem;font-weight:700;">
+                <i class="fa-solid fa-arrow-left" style="color:var(--accent);"></i> Kembali ke Store
+            </a>
+            <span style="padding:6px 12px;border-radius:999px;background:rgba(56,189,248,0.12);border:1px solid var(--border-accent);color:var(--accent);font-size:0.75rem;font-weight:800;">
+                Step 1 / 3 &bull; Pilih Produk
+            </span>
+        </div>
+
+        <header>
+            <h1>
+                <span class="judul-putih">GSS TEAM</span>
+                <span class="judul-biru">BYPASS</span>
+            </h1>
+            <p>Pilih paket Bypass sesuai koneksi dan durasi yang Anda butuhkan</p>
+        </header>
+
+        <!-- Info Card -->
+        <div class="card">
+            <h3><i class="fa-solid fa-bolt"></i> FUNGSI BYPASS VVIP</h3>
+            <ul>
+                <li>Buat Work in File ( YANG TIDAK WORK )</li>
+                <li>Ngejaga akun tetap aman</li>
+                <li>Minim risiko banned / limit</li>
+                <li>Bikin performa makin gacor</li>
+                <li>Aman untuk work in file</li>
+                <li>Lindungi akun utama kamu</li>
+            </ul>
+            <p style="margin-top: 4px; color: var(--accent); font-weight: 700; font-size: 0.86rem;">
+                🛡️ Anti-banned &amp; Support Akun Utama — lebih baik prevent daripada nyesel!
+            </p>
+        </div>
+
+        <!-- Filter Kategori Sinyal -->
+        <h2 class="section-title">Pilih Paket Bypass</h2>
+        <div class="category-filter">
+            <button type="button" class="filter-btn active" data-filter="all">Semua Paket</button>
+            <button type="button" class="filter-btn" data-filter="jelek">🔴 Non-Root</button>
+            <button type="button" class="filter-btn" data-filter="bagus">🟢 Root</button>
+        </div>
+
+        <!-- List Product Card -->
+        <div id="productList">
+            <!-- Group: Non-Root -->
+            <div class="product-group" data-category="jelek">
+                <div class="category-heading">🔴 Non-Root</div>
+                <div class="list-products">
+                    <div class="product-card" data-name="BYPASS 5D - Non-Root" data-price="80">
+                        <div class="product-info">
+                            <h4>⏱️ BYPASS 5 HARI (Non-Root)</h4>
+                            <p>Durasi 5 Hari • Cocok untuk jaringan kurang stabil</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 80.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                    <div class="product-card" data-name="BYPASS PERM - Non-Root" data-price="130">
+                        <div class="product-info">
+                            <h4>👑 BYPASS PERMANEN (Non-Root)</h4>
+                            <p>Akses Permanen • Cocok untuk jaringan kurang stabil</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 130.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Group: Root -->
+            <div class="product-group" data-category="bagus">
+                <div class="category-heading">🟢 Root</div>
+                <div class="list-products">
+                    <div class="product-card" data-name="BYPASS 5D - Root" data-price="100">
+                        <div class="product-info">
+                            <h4>⏱️ BYPASS 5 HARI (Root)</h4>
+                            <p>Durasi 5 Hari • Optimal untuk koneksi stabil &amp; cepat</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 100.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                    <div class="product-card" data-name="BYPASS PERM - Root" data-price="150">
+                        <div class="product-info">
+                            <h4>👑 BYPASS PERMANEN (Root)</h4>
+                            <p>Akses Permanen • Optimal untuk koneksi stabil &amp; cepat</p>
+                        </div>
+                        <div class="product-right">
+                            <div class="price">Rp 150.000</div>
+                            <div class="radio-circle"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Card -->
+        <h2 class="section-title">Ringkasan Pembelian</h2>
+        <div class="summary-card">
+            <div class="summary-row">
+                <span>Produk Dipilih</span>
+                <span id="selectedProductDisplay" style="color: var(--text-primary); font-weight: 600;">-</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total Bayar</span>
+                <span id="totalPriceDisplay" class="total-price">Rp 0</span>
+            </div>
+            <button type="button" class="btn-buy" id="confirmBtn" disabled>🚀 Order QRIS Otomatis</button>
+        </div>
+
+        <div class="utility-row">
+            <a href="testimonii.html" class="btn-utility testimoni">
+                <i class="fa-solid fa-star"></i> Lihat Testimoni Order
+            </a>
+            <a href="#" data-wa-admin data-wa-msg="Halo Admin GSS TEAM, saya butuh bantuan mengenai Bypass VVIP." target="_blank" rel="noopener" class="btn-utility wa">
+                <i class="fa-brands fa-whatsapp"></i> Hubungi Admin WA
+            </a>
+        </div>
+    </main>
+
+    <footer data-gss-footer></footer>
+
+    <script>
+        let selectedProduct = null;
+        let selectedPrice = 0;
+
+        const productCards = document.querySelectorAll('.product-card');
+        const selectedProductDisplay = document.getElementById('selectedProductDisplay');
+        const totalPriceDisplay = document.getElementById('totalPriceDisplay');
+        const confirmBtn = document.getElementById('confirmBtn');
+
+        productCards.forEach(card => {
+            card.addEventListener('click', () => {
+                productCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+
+                selectedProduct = card.getAttribute('data-name');
+                selectedPrice = parseInt(card.getAttribute('data-price'), 10) * 1000;
+
+                updateSummary();
+            });
+        });
+
+        function updateSummary() {
+            if (!selectedProduct) return;
+            selectedProductDisplay.textContent = selectedProduct;
+            totalPriceDisplay.textContent = 'Rp ' + selectedPrice.toLocaleString('id-ID');
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = '🚀 Lanjut Bayar QRIS →';
+        }
+
+        // Filter Koneksi
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const productGroups = document.querySelectorAll('.product-group');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.getAttribute('data-filter');
+                productGroups.forEach(group => {
+                    if (filter === 'all' || group.getAttribute('data-category') === filter) {
+                        group.style.display = 'block';
+                    } else {
+                        group.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Lanjut ke Halaman Pembayaran QRIS Statis (Step 2) tanpa database
+        confirmBtn.addEventListener('click', function () {
+            if (!selectedProduct || selectedPrice <= 0) {
+                alert('Silakan pilih paket terlebih dahulu!');
+                return;
+            }
+
+            confirmBtn.innerText = 'Membuka Halaman Bayar...';
+            confirmBtn.disabled = true;
+
+            const refCode = 'GSS-' + Date.now().toString(36).toUpperCase() + Math.floor(100 + Math.random() * 900);
+            const params = new URLSearchParams({
+                ref: refCode,
+                produk: selectedProduct,
+                harga: String(selectedPrice),
+                kategori: 'Bypass VVIP'
+            });
+            window.location.href = 'bayar.html?' + params.toString();
+        });
+    </script>
+    <script src="config.js?v=20261210-1"></script>
+    <script src="security.js?v=20261210-1"></script>
+</body>
+</html>

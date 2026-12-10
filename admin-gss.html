@@ -1,0 +1,1008 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#090d16">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Admin , Katalog Buyer &amp; Bukti TF</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link rel="apple-touch-icon" href="logo.jpg">
+    <link rel="manifest" href="manifest-admin.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css?v=6.4.0">
+    <link rel="stylesheet" href="style.css?v=20261210-2">
+</head>
+<body class="centered-page">
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Gate Khusus Admin -->
+    <section class="login-card" id="loginCard">
+        <div class="lock-icon"><i class="fa-solid fa-user-shield"></i></div>
+        <h1>Admin Vault GSS TEAM</h1>
+        <p>Halaman tersembunyi khusus Admin untuk melihat katalog order buyer, nomor WhatsApp, nominal, dan foto bukti transfer.</p>
+        <div class="login-err" id="loginErr"></div>
+        <form id="loginForm">
+            <input type="password" id="adminPassInput" class="login-input" placeholder="Masukkan Password Admin" required autocomplete="current-password">
+            <button type="submit" class="btn-login" id="loginBtn">
+                <i class="fa-solid fa-unlock-keyhole"></i> Masuk Panel Admin
+            </button>
+        </form>
+        <div style="margin-top:16px;">
+            <a href="index.html" style="color:var(--text-secondary);font-size:0.82rem;text-decoration:none;">
+                <i class="fa-solid fa-arrow-left"></i> Kembali ke Store
+            </a>
+        </div>
+    </section>
+
+    <!-- Dashboard Admin -->
+    <main class="container wide" id="adminDashboard">
+        <div class="top-nav">
+            <a href="index.html" class="btn-nav">
+                <i class="fa-solid fa-store" style="color:var(--accent);"></i> Ke Store
+            </a>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-nav" id="installAppBtn" style="display:none;border-color:var(--accent);color:var(--accent);" onclick="triggerInstallApp()">
+                    <i class="fa-brands fa-android"></i> Install App Admin
+                </button>
+                <a href="testimoni.html" target="_blank" rel="noopener" class="btn-nav">
+                    <i class="fa-solid fa-star" style="color:var(--accent);"></i> Lihat Testimoni Publik
+                </a>
+                <button type="button" class="btn-nav" onclick="downloadBackup()">
+                    <i class="fa-solid fa-box-archive" style="color:#fbbf24;"></i> Backup Foto + Data
+                </button>
+                <button type="button" class="btn-nav" onclick="triggerRestore()">
+                    <i class="fa-solid fa-cloud-arrow-up" style="color:#38bdf8;"></i> Restore Backup
+                </button>
+                <input type="file" id="restoreFileInput" accept=".zip,.json" style="display:none;" onchange="handleRestoreFile(this)">
+                <button type="button" class="btn-nav" onclick="exportCsv()">
+                    <i class="fa-solid fa-file-csv" style="color:#34d399;"></i> Export CSV
+                </button>
+                <button type="button" class="btn-nav" onclick="loadOrders()">
+                    <i class="fa-solid fa-rotate" style="color:var(--accent);"></i> Refresh
+                </button>
+                <button type="button" class="btn-nav logout" onclick="logoutAdmin()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <header>
+            <div class="admin-badge"><i class="fa-solid fa-lock"></i> Halaman Tersembunyi Khusus Admin</div>
+            <h1>Katalog Order &amp; <span>Bukti Transfer</span></h1>
+            <p>Pantau produk yang dibeli buyer, nomor WhatsApp, nominal unik, foto bukti TF, dan status bot Telegram</p>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card accent">
+                <small>Total Order Masuk</small>
+                <strong id="statTotal">0</strong>
+            </div>
+            <div class="stat-card warn">
+                <small>Menunggu Cek (&lt;24j)</small>
+                <strong id="statPending">0</strong>
+            </div>
+            <div class="stat-card danger clickable" onclick="setStatusFilter('UNSEEN_24H')" title="Klik untuk buka bukti TF belum diverifikasi >24 jam">
+                <small>Belum Dilihat (&gt;24j)</small>
+                <strong id="statUnseen24h">0</strong>
+            </div>
+            <div class="stat-card ok">
+                <small>Terverifikasi</small>
+                <strong id="statVerified">0</strong>
+            </div>
+            <div class="stat-card">
+                <small>Total Omzet Masuk</small>
+                <strong id="statNominal">Rp 0</strong>
+            </div>
+        </div>
+
+        <!-- Katalog Buyer Beli Apa -->
+        <section class="catalog-summary-box">
+            <div class="section-head">
+                <h2><i class="fa-solid fa-boxes-stacked"></i> Katalog Produk yang Dibeli Buyer</h2>
+                <button type="button" class="btn-xs" id="clearProductFilterBtn" style="display:none;" onclick="setProductFilter('')">
+                    <i class="fa-solid fa-xmark"></i> Tampilkan Semua Produk
+                </button>
+            </div>
+            <div class="catalog-pills" id="catalogSummary"></div>
+        </section>
+
+        <div class="toolbar">
+            <div class="search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" class="search-input" placeholder="Cari No. WA Buyer, Produk, Kategori, Kode Ref, atau Catatan...">
+            </div>
+            <div class="filter-pills">
+                <button type="button" class="pill-btn active" data-status="ALL">Semua</button>
+                <button type="button" class="pill-btn" data-status="MENUNGGU CEK">Menunggu Cek</button>
+                <button type="button" class="pill-btn unseen-pill" data-status="UNSEEN_24H">Belum Dilihat (&gt;24 Jam)<span class="pill-count" id="pillUnseenCount" style="display:none;">0</span></button>
+                <button type="button" class="pill-btn" data-status="TERVERIFIKASI">Terverifikasi</button>
+                <button type="button" class="pill-btn" data-status="PUBLIC">Publik</button>
+                <button type="button" class="pill-btn" data-status="PRIVATE">Non-Publik</button>
+            </div>
+        </div>
+
+        <div id="unseenNoticeBar"></div>
+
+        <div id="ordersContainer" class="orders-list"></div>
+    </main>
+
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <img id="lightboxImg" src="" alt="Bukti Transfer Fullscreen">
+    </div>
+
+    <div class="toast" id="toast">Berhasil!</div>
+
+    <script src="config.js?v=20261210-2"></script>
+    <script src="security.js?v=20261210-2"></script>
+    <script>
+        let allItems = [];
+        let activeFilter = 'ALL';
+        let activeProductFilter = '';
+        let phpActive = false;
+        let csrfToken = '';
+        const UNSEEN_EXPIRY_MS = 24 * 60 * 60 * 1000;
+        let serverTimeOffsetMs = 0;
+        let hasServerTime = false;
+
+        function syncServerTime(json) {
+            if (json && typeof json.server_time === 'number' && Number.isFinite(json.server_time) && json.server_time > 0) {
+                serverTimeOffsetMs = (json.server_time * 1000) - Date.now();
+                hasServerTime = true;
+            }
+        }
+
+        function getNowMs() {
+            return hasServerTime ? (Date.now() + serverTimeOffsetMs) : Date.now();
+        }
+
+        function parseItemTimestampMs(item) {
+            if (!item) return 0;
+            if (hasServerTime && typeof item.waktu_ts === 'number' && Number.isFinite(item.waktu_ts) && item.waktu_ts > 0) {
+                return item.waktu_ts * 1000;
+            }
+            const raw = String(item.waktu || item.created_at || item.createdAt || '').trim();
+            if (!raw) return 0;
+            const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/);
+            if (m) {
+                return new Date(
+                    Number(m[1]),
+                    Number(m[2]) - 1,
+                    Number(m[3]),
+                    Number(m[4]),
+                    Number(m[5]),
+                    Number(m[6] || 0)
+                ).getTime();
+            }
+            const parsed = Date.parse(raw);
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function getItemAgeMs(item) {
+            const ts = parseItemTimestampMs(item);
+            if (!Number.isFinite(ts) || ts <= 0) return 0;
+            return Math.max(0, getNowMs() - ts);
+        }
+
+        function isUnverifiedOver24h(item) {
+            if (!item) return false;
+            return item.status !== 'TERVERIFIKASI' && getItemAgeMs(item) >= UNSEEN_EXPIRY_MS;
+        }
+
+        function formatAgeLabel(ageMs) {
+            const totalHours = Math.max(24, Math.floor(ageMs / (60 * 60 * 1000)));
+            if (totalHours >= 48) {
+                return Math.floor(totalHours / 24) + ' hari lalu';
+            }
+            return totalHours + ' jam lalu';
+        }
+
+        function isSafeUrl(url) {
+            const s = String(url || '').trim();
+            if (!s) return false;
+            return s.startsWith('api_bukti.php?') || s.startsWith('https://');
+        }
+
+        async function adminPostJson(payload) {
+            return fetch('api_bukti.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
+                },
+                body: JSON.stringify(payload)
+            });
+        }
+
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[s]));
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = '✅ ' + msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
+        function copyWa(wa) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(wa).then(() => showToast('No. WA ' + wa + ' tersalin!'));
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = wa;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('No. WA ' + wa + ' tersalin!');
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('loginCard').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'block';
+            document.body.classList.remove('centered-page');
+        }
+
+        function showLogin(errMsg) {
+            document.getElementById('adminDashboard').style.display = 'none';
+            document.getElementById('loginCard').style.display = 'block';
+            document.body.classList.add('centered-page');
+            const errEl = document.getElementById('loginErr');
+            if (errMsg) {
+                errEl.textContent = errMsg;
+                errEl.style.display = 'block';
+            } else {
+                errEl.style.display = 'none';
+            }
+        }
+
+        async function checkExistingSession() {
+            try {
+                const res = await fetch('api_bukti.php?t=' + Date.now(), { cache: 'no-store' });
+                const text = await res.text();
+                const json = JSON.parse(text);
+                if (res.ok && json && json.success) {
+                    phpActive = true;
+                    csrfToken = json.csrf_token || csrfToken;
+                    syncServerTime(json);
+                    showDashboard();
+                    applyLoadedItems(json.items || []);
+                    return;
+                }
+                if (res.status === 401) {
+                    phpActive = true;
+                    showLogin('');
+                    return;
+                }
+            } catch (e) {}
+
+            phpActive = false;
+            showLogin('Server PHP (api_bukti.php) tidak aktif. Jalankan di server PHP untuk membuka panel admin.');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const pw = document.getElementById('adminPassInput').value;
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa...';
+
+            try {
+                const res = await fetch('api_bukti.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'login', password: pw })
+                });
+                const text = await res.text();
+                let json = null;
+                try { json = JSON.parse(text); } catch (err) {}
+
+                if (res.ok && json && json.success) {
+                    phpActive = true;
+                    csrfToken = json.csrf_token || '';
+                    document.getElementById('adminPassInput').value = '';
+                    showDashboard();
+                    await loadOrders();
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> Masuk Panel Admin';
+                    return;
+                } else if (json && json.message) {
+                    showLogin(json.message);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> Masuk Panel Admin';
+                    return;
+                }
+            } catch (err) {}
+
+            showLogin('Gagal terhubung ke server autentikasi PHP.');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> Masuk Panel Admin';
+        });
+
+        async function logoutAdmin() {
+            try {
+                await adminPostJson({ action: 'logout' });
+            } catch (e) {}
+            csrfToken = '';
+            allItems = [];
+            document.getElementById('adminPassInput').value = '';
+            showLogin('');
+        }
+
+        function applyLoadedItems(serverItems) {
+            let localItems = [];
+            try {
+                localItems = JSON.parse(localStorage.getItem('gss_bukti_list') || '[]');
+                if (!Array.isArray(localItems)) localItems = [];
+            } catch (e) {
+                localItems = [];
+            }
+
+            if (phpActive) {
+                const serverRefs = new Set(serverItems.map(i => i.ref));
+                const extraLocal = localItems.filter(i => i.local_only && !serverRefs.has(i.ref));
+                allItems = [...serverItems, ...extraLocal];
+            } else {
+                allItems = localItems;
+            }
+            renderStats();
+            renderCatalogSummary();
+            renderOrders();
+        }
+
+        async function loadOrders() {
+            let serverItems = [];
+            try {
+                const res = await fetch('api_bukti.php?t=' + Date.now(), { cache: 'no-store' });
+                if (res.status === 401) {
+                    csrfToken = '';
+                    showLogin('Sesi admin berakhir. Silakan login kembali.');
+                    return;
+                }
+                const text = await res.text();
+                const json = JSON.parse(text);
+                if (res.ok && json && json.success && Array.isArray(json.items)) {
+                    phpActive = true;
+                    csrfToken = json.csrf_token || csrfToken;
+                    syncServerTime(json);
+                    serverItems = json.items;
+                }
+            } catch (e) {
+                phpActive = false;
+            }
+            applyLoadedItems(serverItems);
+        }
+
+        function renderStats() {
+            const total = allItems.length;
+            const unseen24h = allItems.filter(i => isUnverifiedOver24h(i)).length;
+            const pending = allItems.filter(i => i.status !== 'TERVERIFIKASI' && !isUnverifiedOver24h(i)).length;
+            const verified = allItems.filter(i => i.status === 'TERVERIFIKASI').length;
+            const nominal = allItems.reduce((acc, i) => acc + (parseInt(i.total_bayar || 0, 10) || 0), 0);
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statUnseen24h').textContent = unseen24h;
+            document.getElementById('statVerified').textContent = verified;
+            document.getElementById('statNominal').textContent = formatRupiah(nominal);
+
+            const pillCountEl = document.getElementById('pillUnseenCount');
+            if (pillCountEl) {
+                pillCountEl.textContent = unseen24h;
+                pillCountEl.style.display = unseen24h > 0 ? 'inline-flex' : 'none';
+            }
+        }
+
+        function setStatusFilter(status) {
+            const prevFilter = activeFilter;
+            activeFilter = status || 'ALL';
+            if ((prevFilter === 'UNSEEN_24H') !== (activeFilter === 'UNSEEN_24H') && activeProductFilter) {
+                activeProductFilter = '';
+                const clearBtn = document.getElementById('clearProductFilterBtn');
+                if (clearBtn) clearBtn.style.display = 'none';
+            }
+            document.querySelectorAll('.pill-btn').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-status') === activeFilter);
+            });
+            renderCatalogSummary();
+            renderOrders();
+        }
+
+        function setProductFilter(prodName) {
+            activeProductFilter = activeProductFilter === prodName ? '' : prodName;
+            document.getElementById('clearProductFilterBtn').style.display = activeProductFilter ? 'inline-flex' : 'none';
+            renderCatalogSummary();
+            renderOrders();
+        }
+
+        function renderCatalogSummary() {
+            const box = document.getElementById('catalogSummary');
+            const scopeItems = activeFilter === 'UNSEEN_24H'
+                ? allItems.filter(isUnverifiedOver24h)
+                : allItems.filter(i => !isUnverifiedOver24h(i));
+
+            if (scopeItems.length === 0) {
+                box.innerHTML = '<div style="color:var(--text-secondary);font-size:0.84rem;">Belum ada produk yang dibeli di daftar ini. Katalog pembelian buyer akan muncul di sini.</div>';
+                return;
+            }
+
+            const grouped = new Map();
+            scopeItems.forEach(item => {
+                const key = item.produk || 'Produk Lainnya';
+                const prev = grouped.get(key) || {
+                    produk: key,
+                    kategori: item.kategori || 'Produk Digital GSS',
+                    count: 0,
+                    total: 0
+                };
+                prev.count += 1;
+                prev.total += (parseInt(item.total_bayar || 0, 10) || 0);
+                grouped.set(key, prev);
+            });
+
+            const sorted = Array.from(grouped.values()).sort((a, b) => b.count - a.count);
+            box.innerHTML = sorted.map(g => {
+                const isActive = activeProductFilter === g.produk;
+                return `
+                    <button type="button" class="cat-summary-item ${isActive ? 'active' : ''}" data-action="filter-prod" data-prod="${escapeHtml(g.produk)}">
+                        <div class="prod-cat">${escapeHtml(g.kategori)}</div>
+                        <div class="prod-name">${escapeHtml(g.produk)}</div>
+                        <div class="prod-stats">
+                            <span>${g.count}x dibeli</span>
+                            <strong>${formatRupiah(g.total)}</strong>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderUnseenNoticeBar(unseenCount) {
+            const noticeEl = document.getElementById('unseenNoticeBar');
+            if (!noticeEl) return;
+
+            if (activeFilter === 'UNSEEN_24H') {
+                noticeEl.innerHTML = `
+                    <div class="unseen-notice-bar">
+                        <div class="unseen-notice-text">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>Tempat <strong>Belum Dilihat (&gt;24 Jam)</strong> — bukti transfer yang belum diverifikasi lebih dari 24 jam otomatis dipindahkan ke sini agar tidak spam di daftar utama.</span>
+                        </div>
+                        ${unseenCount > 0 ? `<button type="button" class="btn-xs del" onclick="deleteAllUnseen24h()"><i class="fa-solid fa-trash-can"></i> Hapus Semua (${unseenCount})</button>` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            if (unseenCount > 0 && (activeFilter === 'ALL' || activeFilter === 'MENUNGGU CEK')) {
+                noticeEl.innerHTML = `
+                    <div class="unseen-notice-bar info-mode">
+                        <div class="unseen-notice-text">
+                            <i class="fa-solid fa-box-archive"></i>
+                            <span><strong>${unseenCount} bukti TF</strong> belum diverifikasi &gt;24 jam dan dipindahkan ke tempat <strong>Belum Dilihat (&gt;24 Jam)</strong> agar tidak spam.</span>
+                        </div>
+                        <button type="button" class="btn-xs" onclick="setStatusFilter('UNSEEN_24H')">
+                            <i class="fa-solid fa-folder-open"></i> Lihat (${unseenCount})
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            noticeEl.innerHTML = '';
+        }
+
+        function renderOrders() {
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            const qDigits = q.replace(/[^0-9]/g, '');
+            const unseenCount = allItems.filter(isUnverifiedOver24h).length;
+            renderUnseenNoticeBar(unseenCount);
+
+            const filtered = allItems.filter(item => {
+                const unseenExpired = isUnverifiedOver24h(item);
+                if (activeFilter === 'UNSEEN_24H') {
+                    if (!unseenExpired) return false;
+                } else if (activeFilter === 'ALL') {
+                    if (unseenExpired) return false;
+                } else if (activeFilter === 'PUBLIC') {
+                    if (!item.is_public) return false;
+                } else if (activeFilter === 'PRIVATE') {
+                    if (item.is_public || unseenExpired) return false;
+                } else if (activeFilter === 'MENUNGGU CEK') {
+                    if (item.status === 'TERVERIFIKASI' || unseenExpired) return false;
+                } else if (activeFilter === 'TERVERIFIKASI') {
+                    if (item.status !== 'TERVERIFIKASI') return false;
+                }
+                if (activeProductFilter && (item.produk || '') !== activeProductFilter) {
+                    return false;
+                }
+                if (!q) return true;
+
+                const wa = String(item.wa || '').toLowerCase();
+                const waNorm = String(item.wa_norm || '').toLowerCase();
+                const ref = String(item.ref || '').toLowerCase();
+                const produk = String(item.produk || '').toLowerCase();
+                const kategori = String(item.kategori || '').toLowerCase();
+                const catatan = String(item.catatan || '').toLowerCase();
+
+                if (ref.includes(q) || produk.includes(q) || kategori.includes(q) || catatan.includes(q) || wa.includes(q)) return true;
+                if (qDigits && (wa.includes(qDigits) || waNorm.includes(qDigits))) return true;
+                return false;
+            });
+
+            const container = document.getElementById('ordersContainer');
+
+            if (filtered.length === 0) {
+                const emptyDesc = activeFilter === 'UNSEEN_24H'
+                    ? 'Tidak ada bukti transfer yang belum diverifikasi lebih dari 24 jam.'
+                    : (allItems.length === 0
+                        ? 'Belum ada bukti transfer yang masuk dari pembeli.'
+                        : 'Tidak ada order yang cocok dengan filter atau pencarian Anda.');
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <h3>Belum Ada Data Order</h3>
+                        <p>${emptyDesc}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map((item, idx) => {
+                const isVerified = item.status === 'TERVERIFIKASI';
+                const unseenExpired = isUnverifiedOver24h(item);
+                const ageMs = getItemAgeMs(item);
+                const isPublic = Boolean(item.is_public);
+                const tgSent = Boolean(item.tg_sent);
+                const waDigits = String(item.wa || '').replace(/[^0-9]/g, '');
+                const waNorm = String(item.wa_norm || waDigits).replace(/[^0-9]/g, '');
+                const chatText = encodeURIComponent(`Halo Kak, pesanan #${item.ref} (${item.produk}) senilai ${formatRupiah(item.total_bayar)} sudah kami cek di GSS TEAM STORE.`);
+                const imgSrc = isSafeUrl(item.file_url) ? item.file_url : '';
+
+                const dev = item.device_info || {};
+                const devMain = [dev.model, dev.device_type].filter(Boolean).join(' • ') || 'Tidak tercatat';
+                const devSub = [dev.os, dev.browser, dev.screen, dev.timezone].filter(Boolean).join(' | ') || '-';
+
+                const loc = item.location_info || {};
+                const locMain = loc.address || [loc.city, loc.region, loc.country].filter(Boolean).join(', ') || 'Tidak tercatat';
+                const locSub = [loc.source, loc.isp ? 'ISP: ' + loc.isp : '', loc.ip ? 'IP: ' + loc.ip : ''].filter(Boolean).join(' • ') || '-';
+                const hasCoords = (loc.lat !== null && loc.lat !== undefined && loc.lng !== null && loc.lng !== undefined && loc.lat !== '' && loc.lng !== '');
+                const mapsUrl = hasCoords ? `https://maps.google.com/?q=${encodeURIComponent(loc.lat + ',' + loc.lng)}` : '';
+                const noteInputId = `note-input-${idx}`;
+
+                return `
+                    <div class="order-card">
+                        <div class="proof-col">
+                            <div class="proof-thumb-wrap" data-action="lightbox" data-src="${escapeHtml(imgSrc)}">
+                                <img src="${escapeHtml(imgSrc)}" alt="Bukti ${escapeHtml(item.ref)}">
+                                <span class="zoom-hint"><i class="fa-solid fa-expand"></i> Perbesar</span>
+                            </div>
+                            ${imgSrc ? `<a href="${escapeHtml(imgSrc)}" download="${escapeHtml(item.filename || (item.ref + '.jpg'))}" class="btn-xs" style="justify-content:center;">
+                                <i class="fa-solid fa-download"></i> Download Foto
+                            </a>` : ''}
+                        </div>
+
+                        <div>
+                            <div class="order-top">
+                                <span class="order-ref">#${escapeHtml(item.ref)} &bull; ${escapeHtml(item.waktu || '-')}</span>
+                                <div class="badge-group">
+                                    <span class="status-badge ${isPublic ? 'pub-on' : 'pub-off'}">
+                                        ${isPublic ? '🌐 Publik (Testimoni)' : '🔒 Non-Publik'}
+                                    </span>
+                                    <span class="status-badge ${tgSent ? 'tg-ok' : 'tg-no'}">
+                                        <i class="fa-brands fa-telegram"></i> ${tgSent ? 'TG Terkirim' : 'TG Belum'}
+                                    </span>
+                                    <span class="status-badge ${isVerified ? 'verified' : (unseenExpired ? 'expired' : 'pending')}">
+                                        ${isVerified ? '✓ Terverifikasi' : (unseenExpired ? ('🕒 Belum Dilihat (' + escapeHtml(formatAgeLabel(ageMs)) + ')') : '⏳ Menunggu Cek')}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="wa-highlight">
+                                <div class="wa-number">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                    <span>${escapeHtml(waDigits || '-')}</span>
+                                </div>
+                                <div class="wa-btns">
+                                    <button type="button" class="btn-xs" data-action="copy-wa" data-wa="${escapeHtml(waDigits)}">
+                                        <i class="fa-regular fa-copy"></i> Salin WA
+                                    </button>
+                                    <a href="https://wa.me/${escapeHtml(waNorm)}?text=${chatText}" target="_blank" rel="noopener noreferrer" class="btn-xs wa">
+                                        <i class="fa-brands fa-whatsapp"></i> Chat Pembeli
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="meta-grid">
+                                <div class="meta-item">
+                                    <small>Kategori</small>
+                                    <strong>${escapeHtml(item.kategori || 'Produk Digital GSS')}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <small>Produk yang Dibeli</small>
+                                    <strong>${escapeHtml(item.produk)}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <small>Nominal (Kode Unik +${formatRupiah(item.kode_unik || 0)})</small>
+                                    <strong style="color: var(--accent);">${formatRupiah(item.total_bayar)}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <small>Metode Pembayaran</small>
+                                    <strong>${escapeHtml(item.metode || 'QRIS Otomatis')}</strong>
+                                </div>
+                            </div>
+
+                            <!-- Info Device & Lokasi Akurat Pembeli -->
+                            <div class="telemetry-grid">
+                                <div class="telemetry-box">
+                                    <div class="tel-head"><i class="fa-solid fa-mobile-screen-button"></i> Perangkat (Device)</div>
+                                    <div class="tel-val">${escapeHtml(devMain)}</div>
+                                    <div class="tel-sub">${escapeHtml(devSub)}</div>
+                                </div>
+                                <div class="telemetry-box">
+                                    <div class="tel-head"><i class="fa-solid fa-location-dot"></i> Lokasi Pembeli</div>
+                                    <div class="tel-val">${escapeHtml(locMain)}</div>
+                                    <div class="tel-sub">${escapeHtml(locSub)}</div>
+                                    ${mapsUrl ? `<div style="margin-top:6px;"><a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="btn-xs" style="padding:4px 9px;font-size:0.72rem;"><i class="fa-solid fa-map-location-dot"></i> Buka Google Maps</a></div>` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Edit Catatan Pembeli untuk Testimoni -->
+                            <div class="note-editor-box">
+                                <div class="note-editor-head">
+                                    <span><i class="fa-solid fa-pen-to-square" style="color:var(--accent);"></i> Catatan Pembeli (tampil di testimoni.html jika Publik)</span>
+                                </div>
+                                <div class="note-editor-row">
+                                    <input type="text" id="${noteInputId}" class="note-input" value="${escapeHtml(item.catatan || '')}" placeholder="Tulis atau ubah catatan pembeli di sini...">
+                                    <button type="button" class="btn-xs" data-action="save-note" data-id="${escapeHtml(item.id || '')}" data-ref="${escapeHtml(item.ref || '')}" data-input="${noteInputId}">
+                                        <i class="fa-solid fa-floppy-disk"></i> Simpan Catatan
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="order-actions">
+                                <span class="file-path">
+                                    <i class="fa-solid fa-folder"></i>
+                                    ${item.local_only ? 'Browser LocalStorage' : ('bukti tf/' + escapeHtml(item.filename))}${item.cloud_url ? ' &bull; ☁️ Cloud Permanen' : ''}
+                                </span>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" class="btn-xs ${isPublic ? 'pub-off' : 'pub-on'}" data-action="toggle-public" data-id="${escapeHtml(item.id || '')}" data-ref="${escapeHtml(item.ref || '')}" data-state="${isPublic ? '1' : '0'}">
+                                        <i class="fa-solid ${isPublic ? 'fa-eye-slash' : 'fa-globe'}"></i>
+                                        ${isPublic ? 'Jadikan Non-Publik' : 'Publikasikan Testimoni'}
+                                    </button>
+                                    <button type="button" class="btn-xs tg" data-action="resend-tg" data-ref="${escapeHtml(item.ref || '')}">
+                                        <i class="fa-brands fa-telegram"></i> Kirim ke Telegram
+                                    </button>
+                                    <button type="button" class="btn-xs verify" data-action="toggle-verify" data-id="${escapeHtml(item.id || '')}" data-ref="${escapeHtml(item.ref || '')}" data-state="${isVerified ? '1' : '0'}">
+                                        <i class="fa-solid ${isVerified ? 'fa-rotate-left' : 'fa-check'}"></i>
+                                        ${isVerified ? 'Set Menunggu' : 'Tandai Terverifikasi'}
+                                    </button>
+                                    <button type="button" class="btn-xs del" data-action="delete" data-id="${escapeHtml(item.id || '')}" data-ref="${escapeHtml(item.ref || '')}">
+                                        <i class="fa-solid fa-trash"></i> Hapus
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function resendToTelegram(ref) {
+            if (!phpActive) {
+                alert('Server PHP tidak aktif.');
+                return;
+            }
+            try {
+                const res = await adminPostJson({ action: 'resend_telegram', ref });
+                const json = await res.json().catch(() => null);
+                if (res.ok && json && json.success) {
+                    showToast('Berhasil dikirim ke Bot Telegram!');
+                    loadOrders();
+                } else {
+                    alert((json && json.message) || 'Gagal kirim ke Telegram Worker.');
+                }
+            } catch (e) {
+                alert('Gagal terhubung ke server.');
+            }
+        }
+
+        async function togglePublic(id, ref, currentlyPublic) {
+            const nextVal = !currentlyPublic;
+            if (phpActive) {
+                try {
+                    const res = await adminPostJson({ action: 'set_public', id, ref, is_public: nextVal });
+                    if (res.status === 401 || res.status === 403) { loadOrders(); return; }
+                } catch (e) {}
+            }
+
+            try {
+                const list = JSON.parse(localStorage.getItem('gss_bukti_list') || '[]');
+                const updated = list.map(item => (item.id === id || item.ref === ref) ? { ...item, is_public: nextVal } : item);
+                localStorage.setItem('gss_bukti_list', JSON.stringify(updated));
+            } catch (e) {}
+
+            showToast(nextVal ? 'Dipublikasikan ke testimoni.html!' : 'Disembunyikan dari testimoni.html');
+            loadOrders();
+        }
+
+        async function saveNote(id, ref, inputId) {
+            const el = document.getElementById(inputId);
+            const catatan = el ? el.value.trim() : '';
+
+            if (phpActive) {
+                try {
+                    const res = await adminPostJson({ action: 'update_note', id, ref, catatan });
+                    if (res.status === 401 || res.status === 403) { loadOrders(); return; }
+                } catch (e) {}
+            }
+
+            try {
+                const list = JSON.parse(localStorage.getItem('gss_bukti_list') || '[]');
+                const updated = list.map(item => (item.id === id || item.ref === ref) ? { ...item, catatan } : item);
+                localStorage.setItem('gss_bukti_list', JSON.stringify(updated));
+            } catch (e) {}
+
+            showToast('Catatan pembeli diperbarui!');
+            loadOrders();
+        }
+
+        async function toggleVerify(id, ref, currentlyVerified) {
+            const action = currentlyVerified ? 'unverify' : 'verify';
+            const newStatus = currentlyVerified ? 'MENUNGGU CEK' : 'TERVERIFIKASI';
+
+            if (phpActive) {
+                try {
+                    const res = await adminPostJson({ action, id, ref });
+                    if (res.status === 401 || res.status === 403) { loadOrders(); return; }
+                } catch (e) {}
+            }
+
+            try {
+                const list = JSON.parse(localStorage.getItem('gss_bukti_list') || '[]');
+                const updated = list.map(item => (item.id === id || item.ref === ref) ? { ...item, status: newStatus } : item);
+                localStorage.setItem('gss_bukti_list', JSON.stringify(updated));
+            } catch (e) {}
+
+            showToast('Status diubah menjadi ' + newStatus);
+            loadOrders();
+        }
+
+        async function deleteOrder(id, ref) {
+            if (!confirm('Hapus bukti transfer #' + ref + ' beserta filenya?')) return;
+
+            if (phpActive) {
+                try {
+                    const res = await adminPostJson({ action: 'delete', id, ref });
+                    if (res.status === 401 || res.status === 403) { loadOrders(); return; }
+                } catch (e) {}
+            }
+
+            try {
+                const list = JSON.parse(localStorage.getItem('gss_bukti_list') || '[]');
+                const kept = list.filter(item => !(item.id === id || item.ref === ref));
+                localStorage.setItem('gss_bukti_list', JSON.stringify(kept));
+            } catch (e) {}
+
+            showToast('Bukti #' + ref + ' dihapus');
+            loadOrders();
+        }
+
+        async function deleteAllUnseen24h() {
+            const targets = allItems.filter(isUnverifiedOver24h);
+            if (targets.length === 0) return;
+            if (!confirm(`Hapus semua ${targets.length} bukti transfer yang belum diverifikasi >24 jam beserta filenya?`)) return;
+
+            let deletedCount = 0;
+            if (phpActive) {
+                for (const item of targets) {
+                    try {
+                        const res = await adminPostJson({ action: 'delete', id: item.id || '', ref: item.ref || '' });
+                        if (res.status === 401 || res.status === 403) { loadOrders(); return; }
+                        const json = await res.json().catch(() => null);
+                        if (res.ok && json && json.success) deletedCount++;
+                    } catch (e) {}
+                }
+            } else {
+                deletedCount = targets.length;
+            }
+
+            try {
+                const targetRefs = new Set(targets.map(t => t.ref).filter(Boolean));
+                const targetIds = new Set(targets.map(t => t.id).filter(Boolean));
+                const list = JSON.parse(localStorage.getItem('gss_bukti_list') || '[]');
+                const kept = list.filter(item => !(targetIds.has(item.id) || targetRefs.has(item.ref)));
+                localStorage.setItem('gss_bukti_list', JSON.stringify(kept));
+            } catch (e) {}
+
+            showToast(`${deletedCount} bukti TF >24 jam berhasil dihapus`);
+            loadOrders();
+        }
+
+        function downloadBackup() {
+            if (!phpActive) {
+                if (allItems.length === 0) {
+                    alert('Belum ada data untuk dibackup.');
+                    return;
+                }
+                const bundle = JSON.stringify({
+                    type: 'gss_backup_v1',
+                    created: new Date().toISOString(),
+                    records: allItems,
+                    files: {}
+                }, null, 2);
+                const blob = new Blob([bundle], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'backup-gss-local-' + new Date().toISOString().slice(0, 10) + '.json';
+                a.click();
+                showToast('Backup JSON lokal didownload!');
+                return;
+            }
+            window.location.href = 'api_bukti.php?action=backup_zip&t=' + Date.now();
+            showToast('Mendownload backup lengkap (.zip)...');
+        }
+
+        function triggerRestore() {
+            const el = document.getElementById('restoreFileInput');
+            if (el) el.click();
+        }
+
+        async function handleRestoreFile(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            if (!confirm(`Restore backup dari "${file.name}"? Semua foto dan data testimoni akan dipulihkan ke folder bukti tf/.`)) {
+                input.value = '';
+                return;
+            }
+
+            if (phpActive) {
+                try {
+                    const form = new FormData();
+                    form.append('action', 'restore_bundle');
+                    form.append('csrf_token', csrfToken);
+                    form.append('backup_file', file);
+                    const res = await fetch('api_bukti.php', {
+                        method: 'POST',
+                        headers: { 'X-CSRF-Token': csrfToken },
+                        body: form
+                    });
+                    const json = await res.json().catch(() => null);
+                    if (res.ok && json && json.success) {
+                        showToast(`Restore sukses! ${json.restored_files} foto & ${json.added_records} order dipulihkan.`);
+                        input.value = '';
+                        loadOrders();
+                        return;
+                    }
+                    alert((json && json.message) || 'Gagal restore backup.');
+                } catch (e) {
+                    alert('Gagal menghubungi server saat restore.');
+                }
+            } else if (file.name.toLowerCase().endsWith('.json')) {
+                try {
+                    const txt = await file.text();
+                    const parsed = JSON.parse(txt);
+                    if (parsed && Array.isArray(parsed.records)) {
+                        localStorage.setItem('gss_bukti_list', JSON.stringify(parsed.records));
+                        showToast('Backup JSON lokal dipulihkan!');
+                        loadOrders();
+                    }
+                } catch (e) {
+                    alert('File JSON tidak valid.');
+                }
+            }
+            input.value = '';
+        }
+
+        function exportCsv() {
+            if (allItems.length === 0) {
+                alert('Belum ada data untuk diexport.');
+                return;
+            }
+            const headers = ['Ref', 'Waktu', 'Kategori', 'Produk', 'No_WA', 'Harga_Dasar', 'Kode_Unik', 'Total_Bayar', 'Status', 'Publik', 'TG_Sent', 'Device', 'Lokasi', 'IP', 'Catatan', 'File'];
+            const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+            const rows = allItems.map(i => {
+                const dev = i.device_info || {};
+                const loc = i.location_info || {};
+                const devStr = [dev.model, dev.os, dev.browser].filter(Boolean).join(' | ');
+                const locStr = loc.address || [loc.city, loc.region, loc.country].filter(Boolean).join(', ');
+                return [
+                    i.ref, i.waktu, i.kategori, i.produk, i.wa,
+                    i.harga_dasar, i.kode_unik, i.total_bayar, i.status,
+                    i.is_public ? 'PUBLIK' : 'NON-PUBLIK',
+                    i.tg_sent ? 'YA' : 'TIDAK', devStr, locStr, loc.ip || '', i.catatan || '', i.filename || ''
+                ].map(esc).join(',');
+            });
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'laporan-order-gssteam-' + new Date().toISOString().slice(0, 10) + '.csv';
+            a.click();
+        }
+
+        function openLightbox(src) {
+            if (!isSafeUrl(src)) return;
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightbox').classList.add('open');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('open');
+        }
+
+        document.getElementById('catalogSummary').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-action="filter-prod"]');
+            if (btn) setProductFilter(btn.getAttribute('data-prod') || '');
+        });
+
+        document.getElementById('ordersContainer').addEventListener('click', (e) => {
+            const el = e.target.closest('[data-action]');
+            if (!el) return;
+            const act = el.getAttribute('data-action');
+            const id = el.getAttribute('data-id') || '';
+            const ref = el.getAttribute('data-ref') || '';
+            if (act === 'lightbox') openLightbox(el.getAttribute('data-src') || '');
+            else if (act === 'copy-wa') copyWa(el.getAttribute('data-wa') || '');
+            else if (act === 'save-note') saveNote(id, ref, el.getAttribute('data-input') || '');
+            else if (act === 'toggle-public') togglePublic(id, ref, el.getAttribute('data-state') === '1');
+            else if (act === 'resend-tg') resendToTelegram(ref);
+            else if (act === 'toggle-verify') toggleVerify(id, ref, el.getAttribute('data-state') === '1');
+            else if (act === 'delete') deleteOrder(id, ref);
+        });
+
+        document.getElementById('searchInput').addEventListener('input', renderOrders);
+        document.querySelectorAll('.pill-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setStatusFilter(btn.getAttribute('data-status'));
+            });
+        });
+
+        checkExistingSession();
+
+        // Auto-refresh daftar order setiap 15 detik saat admin sedang login & tidak mengetik
+        setInterval(() => {
+            const dash = document.getElementById('adminDashboard');
+            if (!dash || dash.style.display === 'none' || document.hidden) return;
+            const active = document.activeElement;
+            if (active && ['INPUT', 'TEXTAREA'].includes((active.tagName || '').toUpperCase())) return;
+            loadOrders();
+        }, 15000);
+
+        // Registrasi PWA Service Worker & Tombol Install Aplikasi Android
+        let deferredInstallPrompt = null;
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+            navigator.serviceWorker.register('sw-admin.js').catch(() => {});
+        }
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('installAppBtn');
+            if (btn) btn.style.display = 'inline-flex';
+        });
+        async function triggerInstallApp() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('installAppBtn');
+            if (btn) btn.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

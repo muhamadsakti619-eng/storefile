@@ -1,0 +1,25 @@
+{
+  "name": "GSS TEAM Admin Vault",
+  "short_name": "GSS Admin",
+  "description": "Panel khusus Admin GSS TEAM untuk cek order, bukti transfer, No. WA, dan testimoni.",
+  "start_url": "./admin-gss.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
