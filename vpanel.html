@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GSS TEAM VVIP - BLUE EDITION</title>
+    <title>GSS TEAM VVIP - EMERALD EDITION</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@400;600&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@400;600&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@400;600&display=swap"></noscript>
-    <link rel="preload" as="style" href="style.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="preload" as="style" href="style.css?v=20261211-1">
+    <link rel="stylesheet" href="style.css?v=20261211-1">
     <style>
         /* ===== PARTICLE BACKGROUND ===== */
         canvas#particles {
@@ -50,7 +50,7 @@
         }
 
         .badge {
-            background: rgba(0, 217, 255, 0.1);
+            background: rgba(52, 211, 153, 0.1);
             border: 1px solid var(--accent-cyan);
             padding: 5px 15px;
             border-radius: 50px;
@@ -59,7 +59,7 @@
             text-transform: uppercase;
             letter-spacing: 1px;
             color: var(--accent-cyan);
-            box-shadow: 0 0 10px rgba(0, 217, 255, 0.12);
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.12);
         }
 
         /* ===== VIDEO GRID ===== */
@@ -86,7 +86,7 @@
         .video-card:hover {
             transform: translateY(-8px);
             border-color: var(--accent-cyan);
-            box-shadow: 0 15px 40px rgba(0, 217, 255, 0.15);
+            box-shadow: 0 15px 40px rgba(52, 211, 153, 0.15);
         }
 
         .video-title {
@@ -98,7 +98,7 @@
             font-size: 14px;
             letter-spacing: 1.5px;
             font-family: 'Orbitron', sans-serif;
-            border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+            border-bottom: 1px solid rgba(52, 211, 153, 0.2);
             padding-bottom: 10px;
         }
 
@@ -199,7 +199,7 @@
         e.preventDefault();
     });
 
-    // 3. Particle System (Blue Neon)
+    // 3. Particle System (Emerald Cyber)
     const canvas = document.getElementById("particles");
     const ctx = canvas.getContext("2d");
 
@@ -218,7 +218,7 @@
             r: Math.random() * 2 + 0.5,
             dx: (Math.random() - 0.5) * 0.4,
             dy: (Math.random() - 0.5) * 0.4,
-            c: Math.random() > 0.5 ? "rgba(0, 217, 255, 0.5)" : "rgba(0, 168, 255, 0.2)"
+            c: Math.random() > 0.5 ? "rgba(52, 211, 153, 0.5)" : "rgba(16, 185, 129, 0.2)"
         });
     }
 
@@ -233,7 +233,7 @@
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
             ctx.shadowBlur = 10;
-            ctx.shadowColor = "#00d9ff";
+            ctx.shadowColor = "#34d399";
             ctx.fillStyle = p.c;
             ctx.fill();
             ctx.shadowBlur = 0;

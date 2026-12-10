@@ -157,18 +157,18 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
     
     <style>
         :root {
-            --bg-dark: #020919;
-            --bg-card: #091733;
-            --bg-card-inner: #0d1f45;
-            --cyan-primary: #00e5ff;
-            --cyan-border: rgba(0, 229, 255, 0.35);
-            --cyan-glow: rgba(0, 229, 255, 0.25);
-            --blue-accent: #0077ff;
+            --bg-dark: #07110d;
+            --bg-card: #10241c;
+            --bg-card-inner: #091510;
+            --cyan-primary: #34d399;
+            --cyan-border: rgba(52, 211, 153, 0.4);
+            --cyan-glow: rgba(16, 185, 129, 0.28);
+            --blue-accent: #059669;
             --green-wa: #00c853;
             --green-wa-hover: #00e676;
             --text-white: #ffffff;
-            --text-sub: #94a3b8;
-            --border-card: rgba(0, 150, 255, 0.2);
+            --text-sub: #9fb7ad;
+            --border-card: rgba(52, 211, 153, 0.22);
             --radius-main: 16px;
             --radius-inner: 12px;
         }
@@ -183,8 +183,8 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
         body {
             background-color: var(--bg-dark);
             background-image: 
-                radial-gradient(circle at 50% -20%, rgba(0, 119, 255, 0.2) 0%, transparent 60%),
-                radial-gradient(circle at 100% 100%, rgba(0, 229, 255, 0.08) 0%, transparent 50%);
+                radial-gradient(circle at 50% -20%, rgba(16, 185, 129, 0.18) 0%, transparent 60%),
+                radial-gradient(circle at 100% 100%, rgba(52, 211, 153, 0.08) 0%, transparent 50%);
             font-family: 'Plus Jakarta Sans', sans-serif;
             color: var(--text-white);
             min-height: 100vh;
@@ -233,7 +233,7 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
         }
 
         .status-chip {
-            background: rgba(0, 229, 255, 0.12);
+            background: rgba(52, 211, 153, 0.12);
             color: var(--cyan-primary);
             border: 1px solid var(--cyan-border);
             font-size: 0.75rem;
@@ -312,8 +312,8 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
             width: 32px;
             height: 32px;
             border-radius: 50%;
-            background: #0d1f45;
-            border: 2px solid #1e3a70;
+            background: #091510;
+            border: 2px solid #173a2c;
             color: var(--text-sub);
             display: flex;
             align-items: center;
@@ -327,7 +327,7 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
         .step-item.completed .step-circle {
             background: var(--cyan-primary);
             border-color: var(--cyan-primary);
-            color: #020919;
+            color: #042116;
             box-shadow: 0 0 12px var(--cyan-glow);
         }
 
@@ -357,7 +357,7 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
             left: 12%;
             right: 12%;
             height: 2px;
-            background: #1e3a70;
+            background: #173a2c;
             z-index: 1;
         }
 
@@ -390,10 +390,10 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
         }
 
         .tab-btn-method.active {
-            background: linear-gradient(90deg, #00b4d8, #0077b6);
-            color: #ffffff;
+            background: linear-gradient(90deg, #34d399, #059669);
+            color: #042116;
             border-color: var(--cyan-primary);
-            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.3);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
         }
 
         /* Grid 2 Column (Left Content, Right Ringkasan) */
@@ -466,13 +466,13 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
 
         /* Total Pay Box (Big Cyan Banner) */
         .total-pay-box {
-            background: rgba(0, 119, 255, 0.12);
+            background: rgba(16, 185, 129, 0.12);
             border: 1.5px solid var(--cyan-primary);
             border-radius: var(--radius-inner);
             padding: 16px;
             text-align: center;
             margin-bottom: 18px;
-            box-shadow: inset 0 0 15px rgba(0, 229, 255, 0.1);
+            box-shadow: inset 0 0 15px rgba(52, 211, 153, 0.1);
         }
 
         .total-pay-label {
@@ -541,7 +541,7 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
 
         .file-input-wrapper:hover {
             border-color: var(--cyan-primary);
-            background: rgba(0, 229, 255, 0.05);
+            background: rgba(52, 211, 153, 0.05);
         }
 
         .file-input-real {
@@ -555,7 +555,7 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
         }
 
         .btn-choose-file {
-            background: #1e3a70;
+            background: #173a2c;
             color: var(--text-white);
             font-size: 0.78rem;
             font-weight: 700;
@@ -575,8 +575,8 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
 
         .btn-submit-proof {
             width: 100%;
-            background: linear-gradient(90deg, #00b4d8, #0077b6);
-            color: #ffffff;
+            background: linear-gradient(90deg, #34d399, #059669);
+            color: #042116;
             border: none;
             padding: 14px;
             border-radius: var(--radius-inner);
@@ -589,7 +589,7 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
             align-items: center;
             justify-content: center;
             gap: 8px;
-            box-shadow: 0 4px 18px rgba(0, 180, 216, 0.35);
+            box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
             transition: all 0.25s ease;
         }
 
@@ -761,7 +761,7 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
             $ref_offline = htmlspecialchars($ref ?: 'OFFLINE-' . time());
             ?>
             <div class="card-box error-box">
-                <i class="fa-solid fa-qrcode" style="font-size: 3rem; color: #00e5ff; margin-bottom: 14px;"></i>
+                <i class="fa-solid fa-qrcode" style="font-size: 3rem; color: #34d399; margin-bottom: 14px;"></i>
                 <h2 style="font-size: 1.3rem; margin-bottom: 10px;">Mode Offline - Bayar QRIS</h2>
                 <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 20px;">
                     Database tidak tersedia. Silakan scan QRIS statis di bawah untuk pembayaran.
@@ -918,7 +918,7 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
                         <div class="total-pay-box">
                             <div class="total-pay-label">TOTAL BAYAR</div>
                             <div class="total-pay-amount">Rp <?php echo number_format($total_tagihan, 0, ',', '.'); ?></div>
-                            <button type="button" onclick="copyText('<?php echo $total_tagihan; ?>', 'Nominal Tagihan Tersalin!')" style="background: rgba(0, 229, 255, 0.15); border: 1px solid var(--cyan-primary); color: var(--cyan-primary); padding: 6px 14px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; margin-top: 8px;">
+                            <button type="button" onclick="copyText('<?php echo $total_tagihan; ?>', 'Nominal Tagihan Tersalin!')" style="background: rgba(52, 211, 153, 0.15); border: 1px solid var(--cyan-primary); color: var(--cyan-primary); padding: 6px 14px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; margin-top: 8px;">
                                 <i class="fa-regular fa-copy"></i> Salin Nominal
                             </button>
                         </div>
@@ -1184,7 +1184,7 @@ $link_wa_admin = "https://wa.me/" . $wa_admin_num . "?text=" . urlencode($wa_con
         const textEl = document.getElementById('file-name-text');
         if (input.files && input.files[0]) {
             textEl.innerText = input.files[0].name;
-            textEl.style.color = '#00e5ff';
+            textEl.style.color = '#34d399';
         } else {
             textEl.innerText = 'No file chosen';
             textEl.style.color = 'var(--text-sub)';

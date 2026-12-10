@@ -6,7 +6,7 @@
 
 window.GSS_CONFIG = {
     // 0. Ubah versi ini setiap kali Anda mengupdate website agar browser pengunjung otomatis refresh:
-    version: "2026.12.10-2",
+    version: "2026.12.11-1",
 
     // 1. Notifikasi atas yang tampil di SEMUA halaman:
     notifikasiAtas: "🔥 WELCOME TO UPDATE FREE FIRE OBB55 2026",
@@ -114,7 +114,7 @@ window.GSS_DANA_NUMBER = function () {
                 if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
             }
             draw() {
-                ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+                ctx.fillStyle = "rgba(52, 211, 153, 0.28)";
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
